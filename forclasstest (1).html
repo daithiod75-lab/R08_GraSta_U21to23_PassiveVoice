@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>受動態ForClassTest - 完全バイリンガル学習＆模擬試験アプリ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .tab-active {
+            background-color: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.25);
+        }
+        .audio-btn {
+            transition: all 0.2s ease;
+        }
+        .audio-btn:hover {
+            transform: scale(1.08);
+        }
+        .audio-btn:active {
+            transform: scale(0.95);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Print Styles for PDF Export & Teacher Downloads */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 11pt;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-break-inside-avoid {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            .shadow-md, .shadow-lg, .shadow-sm {
+                box-shadow: none !important;
+            }
+            .border {
+                border-color: #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print pointer-events-none"></div>
+
+    <!-- Header / Navigation -->
+    <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 text-white shadow-lg sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-blue-500/20 border border-blue-400/30 p-2.5 rounded-xl">
+                        <i class="fa-solid fa-graduation-cap text-2xl text-blue-300"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight flex items-center gap-2">
+                            受動態ForClassTest
+                            <span class="text-xs font-semibold bg-blue-500 text-white px-2.5 py-0.5 rounded-full">Bilingual Edition</span>
+                        </h1>
+                        <p class="text-xs sm:text-sm text-blue-200">Passive Voice Mastery &amp; Class Assessment Portal</p>
+                    </div>
+                </div>
+
+                <!-- Speech Rate Control -->
+                <div class="flex items-center gap-3 bg-white/10 px-3 py-1.5 rounded-xl border border-white/15 self-start md:self-auto">
+                    <i class="fa-solid fa-volume-high text-blue-300 text-sm"></i>
+                    <label for="speech-rate" class="text-xs text-blue-100 font-medium">Audio Speed / 音声速度:</label>
+                    <select id="speech-rate" class="bg-slate-800 text-white text-xs rounded-lg px-2 py-1 border border-slate-600 focus:outline-none">
+                        <option value="0.5">0.5x (Very Slow)</option>
+                        <option value="0.75">0.75x (Slow)</option>
+                        <option value="0.95" selected>1.0x (Normal)</option>
+                        <option value="1.15">1.2x (Fast)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex flex-wrap gap-2 mt-4 pt-3 border-t border-white/15">
+                <button onclick="switchTab('unit21')" id="nav-unit21" class="nav-btn tab-active px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> Unit 21: 受動態 (1)
+                </button>
+                <button onclick="switchTab('unit22')" id="nav-unit22" class="nav-btn bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group"></i> Unit 22: 受動態 (2)
+                </button>
+                <button onclick="switchTab('unit23')" id="nav-unit23" class="nav-btn bg-white/10 hover:bg-white/20 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                    <i class="fa-solid fa-star"></i> Unit 23: 受動態 (3)
+                </button>
+                <button onclick="switchTab('mockexam')" id="nav-mockexam" class="nav-btn bg-emerald-600/80 hover:bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-signature"></i> 模擬試験 (Mock Exam)
+                </button>
+                <button onclick="switchTab('teacher')" id="nav-teacher" class="nav-btn bg-amber-600/80 hover:bg-amber-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition flex items-center gap-2 ml-auto">
+                    <i class="fa-solid fa-lock"></i> Teacher Portal
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- ==================== UNIT 21 SECTION ==================== -->
+        <section id="section-unit21" class="tab-section space-y-8">
+            <!-- Unit Header -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full">Unit 21 / 基礎と基本文型</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">受動態（1）— Passive Voice Basics</h2>
+                        <p class="text-slate-600 text-sm mt-1">基本形・助動詞を含む受動態・否定文・疑問文・疑問詞を用いた疑問文</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="scrollToSection('u21-grammar')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition">文法解説</button>
+                        <button onclick="scrollToSection('u21-practice')" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition">練習問題へ</button>
+                    </div>
+                </div>
+
+                <!-- Bilingual Grammar Guide Unit 21 -->
+                <div id="u21-grammar" class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Rule 1 -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+                        <div class="flex items-center gap-2 text-blue-700 font-bold text-lg mb-2">
+                            <span class="bg-blue-600 text-white w-7 h-7 rounded-lg flex items-center justify-center text-sm">1</span>
+                            <span>基本形：be動詞 ＋ 過去分詞</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed mb-2">
+                            <strong>【日本語解説】</strong> 「〜される」「〜された」を表すときは、<strong>〈be動詞 ＋ 過去分詞 (p.p.)〉</strong> の形を使います。時制（現在・過去）や主語の数（単数・複数）に合わせて be動詞を変化させます。
+                        </p>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                            <strong>[English Explanation]</strong> To express that an action is done to the subject ("is done" / "was done"), use <strong>be-verb + past participle</strong>. Adjust the be-verb according to tense and subject number.
+                        </p>
+                        <div class="space-y-2.5 bg-white p-3.5 rounded-xl border border-slate-200">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-sm">English <span class="text-blue-600 font-bold">is spoken</span> in many countries.</p>
+                                    <p class="text-xs text-slate-500">英語は多くの国で話されています。</p>
+                                </div>
+                                <button onclick="speakText('English is spoken in many countries.')" class="audio-btn shrink-0 bg-blue-50 hover:bg-blue-100 text-blue-600 p-2 rounded-lg" title="Listen">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-start justify-between gap-2 pt-2 border-t border-slate-100">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-sm">This castle <span class="text-blue-600 font-bold">was built</span> 400 years ago.</p>
+                                    <p class="text-xs text-slate-500">この城は400年前に建てられました。</p>
+                                </div>
+                                <button onclick="speakText('This castle was built 400 years ago.')" class="audio-btn shrink-0 bg-blue-50 hover:bg-blue-100 text-blue-600 p-2 rounded-lg" title="Listen">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rule 2 -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+                        <div class="flex items-center gap-2 text-indigo-700 font-bold text-lg mb-2">
+                            <span class="bg-indigo-600 text-white w-7 h-7 rounded-lg flex items-center justify-center text-sm">2</span>
+                            <span>助動詞を含む受動態：助動詞 ＋ be ＋ 過去分詞</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed mb-2">
+                            <strong>【日本語解説】</strong> will, can, may, must などの助動詞と一緒に使うときは、助動詞の後ろに動詞の原形がくるため、<strong>〈助動詞 ＋ be ＋ 過去分詞〉</strong> となります。
+                        </p>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                            <strong>[English Explanation]</strong> When combining modal auxiliaries (will, can, may, must) with the passive voice, always use the base form <strong>be</strong>: <strong>Modal + be + past participle</strong>.
+                        </p>
+                        <div class="space-y-2.5 bg-white p-3.5 rounded-xl border border-slate-200">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-sm">The rules <span class="text-indigo-600 font-bold">must be followed</span> by everyone.</p>
+                                    <p class="text-xs text-slate-500">その規則はすべての人によって守られなければならない。</p>
+                                </div>
+                                <button onclick="speakText('The rules must be followed by everyone.')" class="audio-btn shrink-0 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 p-2 rounded-lg" title="Listen">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-start justify-between gap-2 pt-2 border-t border-slate-100">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-sm">Mt. Fuji <span class="text-indigo-600 font-bold">can be seen</span> from this window.</p>
+                                    <p class="text-xs text-slate-500">この窓から富士山を見ることができます。</p>
+                                </div>
+                                <button onclick="speakText('Mount Fuji can be seen from this window.')" class="audio-btn shrink-0 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 p-2 rounded-lg" title="Listen">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rule 3 -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+                        <div class="flex items-center gap-2 text-emerald-700 font-bold text-lg mb-2">
+                            <span class="bg-emerald-600 text-white w-7 h-7 rounded-lg flex items-center justify-center text-sm">3</span>
+                            <span>否定文と疑問文 (Negatives &amp; Questions)</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed mb-2">
+                            <strong>【日本語解説】</strong> 否定文は <strong>〈be動詞 ＋ not ＋ 過去分詞〉</strong>、疑問文は <strong>〈Be動詞 ＋ 主語 ＋ 過去分詞 ...?〉</strong> の語順にします。普通のbe動詞の文と同じルールです。
+                        </p>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                            <strong>[English Explanation]</strong> Form negatives by placing <strong>not</strong> after the be-verb (<strong>be + not + p.p.</strong>). Form yes/no questions by inverting the be-verb and subject (<strong>Be + S + p.p.?</strong>).
+                        </p>
+                        <div class="space-y-2.5 bg-white p-3.5 rounded-xl border border-slate-200">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-sm">These computers <span class="text-emerald-600 font-bold">were not made</span> in Japan.</p>
+                                    <p class="text-xs text-slate-500">これらのコンピュータは日本製ではありませんでした。</p>
+                                </div>
+                                <button onclick="speakText('These computers were not made in Japan.')" class="audio-btn shrink-0 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2 rounded-lg" title="Listen">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-start justify-between gap-2 pt-2 border-t border-slate-100">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-sm"><span class="text-emerald-600 font-bold">Was</span> this letter <span class="text-emerald-600 font-bold">written</span> by Ken?</p>
+                                    <p class="text-xs text-slate-500">この手紙はケンによって書かれましたか。</p>
+                                </div>
+                                <button onclick="speakText('Was this letter written by Ken?')" class="audio-btn shrink-0 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 p-2 rounded-lg" title="Listen">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rule 4 -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+                        <div class="flex items-center gap-2 text-purple-700 font-bold text-lg mb-2">
+                            <span class="bg-purple-600 text-white w-7 h-7 rounded-lg flex items-center justify-center text-sm">4</span>
+                            <span>疑問詞を用いた受動態の疑問文</span>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed mb-2">
+                            <strong>【日本語解説】</strong> 文頭に疑問詞を置き、<strong>〈疑問詞 ＋ be動詞 ＋ 主語 ＋ 過去分詞 ...?〉</strong> とします。ただし、疑問詞自身が主語になる場合は <strong>〈疑問詞 ＋ be動詞 ＋ 過去分詞 ...?〉</strong> の語順になります。
+                        </p>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                            <strong>[English Explanation]</strong> Place the wh-word at the beginning: <strong>Wh-word + be + S + p.p.?</strong> If the wh-word is the subject (e.g., What/Who), use: <strong>Wh-word + be + p.p.?</strong>
+                        </p>
+                        <div class="space-y-2.5 bg-white p-3.5 rounded-xl border border-slate-200">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-sm"><span class="text-purple-600 font-bold">When was</span> the Tokyo Tower <span class="text-purple-600 font-bold">built</span>?</p>
+                                    <p class="text-xs text-slate-500">東京タワーはいつ建てられましたか。</p>
+                                </div>
+                                <button onclick="speakText('When was the Tokyo Tower built?')" class="audio-btn shrink-0 bg-purple-50 hover:bg-purple-100 text-purple-600 p-2 rounded-lg" title="Listen">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-start justify-between gap-2 pt-2 border-t border-slate-100">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-sm"><span class="text-purple-600 font-bold">What was</span> <span class="text-purple-600 font-bold">discovered</span> in the cave?</p>
+                                    <p class="text-xs text-slate-500">その洞窟で何が発見されましたか。（疑問詞が主語）</p>
+                                </div>
+                                <button onclick="speakText('What was discovered in the cave?')" class="audio-btn shrink-0 bg-purple-50 hover:bg-purple-100 text-purple-600 p-2 rounded-lg" title="Listen">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unit 21 Practice Problems Container -->
+            <div id="u21-practice" class="space-y-6"></div>
+        </section>
+
+        <!-- ==================== UNIT 22 SECTION ==================== -->
+        <section id="section-unit22" class="tab-section hidden space-y-8">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">Unit 22 / 応用時制と文型変換</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">受動態（2）— Advanced Tenses &amp; Sentence Patterns</h2>
+                        <p class="text-slate-600 text-sm mt-1">by＋行為者・群動詞・進行形の受動態・完了形の受動態・第4文型(SVOO)の受動態</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="scrollToSection('u22-grammar')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition">文法解説</button>
+                        <button onclick="scrollToSection('u22-practice')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold transition">練習問題へ</button>
+                    </div>
+                </div>
+
+                <!-- Bilingual Grammar Guide Unit 22 -->
+                <div id="u22-grammar" class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Rule 1 & 2 -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+                        <div class="flex items-center gap-2 text-blue-700 font-bold text-base mb-2">
+                            <span class="bg-blue-600 text-white w-6 h-6 rounded-lg flex items-center justify-center text-xs">1-2</span>
+                            <span>by＋行為者 ＆ 群動詞の受動態</span>
+                        </div>
+                        <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                            <strong>【日本語】</strong> 動作の行為者を表すときは <strong>by 〜</strong> を用います。また、talk to, take care of, look up to, bring up などの<strong>群動詞は1つの他動詞</strong>として扱い、前置詞や副詞を落とさないように注意します。
+                        </p>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-3">
+                            <strong>[English]</strong> Use <strong>by + agent</strong> to show who performed the action. Treat phrasal verbs as a single unit—never drop the preposition/adverb!
+                        </p>
+                        <div class="space-y-2 bg-white p-3 rounded-xl border border-slate-200">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-xs">The telephone <span class="text-blue-600 font-bold">was invented by</span> Bell.</p>
+                                    <p class="text-[11px] text-slate-500">電話はベルによって発明された。</p>
+                                </div>
+                                <button onclick="speakText('The telephone was invented by Bell.')" class="audio-btn shrink-0 bg-blue-50 text-blue-600 p-1.5 rounded-lg"><i class="fa-solid fa-volume-high text-xs"></i></button>
+                            </div>
+                            <div class="flex items-start justify-between gap-2 pt-2 border-t border-slate-100">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-xs">Our cats <span class="text-blue-600 font-bold">are taken care of by</span> her.</p>
+                                    <p class="text-[11px] text-slate-500">私たちの猫は彼女に世話をされている。</p>
+                                </div>
+                                <button onclick="speakText('Our cats are taken care of by her.')" class="audio-btn shrink-0 bg-blue-50 text-blue-600 p-1.5 rounded-lg"><i class="fa-solid fa-volume-high text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rule 3 & 4 -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+                        <div class="flex items-center gap-2 text-indigo-700 font-bold text-base mb-2">
+                            <span class="bg-indigo-600 text-white w-6 h-6 rounded-lg flex items-center justify-center text-xs">3-4</span>
+                            <span>進行形・完了形の受動態</span>
+                        </div>
+                        <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                            <strong>【日本語】</strong><br>
+                            ・進行形「〜されているところだ」：<strong>〈be動詞 ＋ being ＋ 過去分詞〉</strong><br>
+                            ・完了形「（ずっと）〜されている／〜されてしまった」：<strong>〈have[has] ＋ been ＋ 過去分詞〉</strong>
+                        </p>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-3">
+                            <strong>[English]</strong><br>
+                            ・Progressive: <strong>be + being + p.p.</strong><br>
+                            ・Perfect: <strong>have/has + been + p.p.</strong>
+                        </p>
+                        <div class="space-y-2 bg-white p-3 rounded-xl border border-slate-200">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-xs">My car <span class="text-indigo-600 font-bold">is being repaired</span> now.</p>
+                                    <p class="text-[11px] text-slate-500">私の車は今、修理されているところだ。</p>
+                                </div>
+                                <button onclick="speakText('My car is being repaired now.')" class="audio-btn shrink-0 bg-indigo-50 text-indigo-600 p-1.5 rounded-lg"><i class="fa-solid fa-volume-high text-xs"></i></button>
+                            </div>
+                            <div class="flex items-start justify-between gap-2 pt-2 border-t border-slate-100">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-xs">The cake <span class="text-indigo-600 font-bold">has already been eaten</span>.</p>
+                                    <p class="text-[11px] text-slate-500">そのケーキはすでに食べられてしまった。</p>
+                                </div>
+                                <button onclick="speakText('The cake has already been eaten.')" class="audio-btn shrink-0 bg-indigo-50 text-indigo-600 p-1.5 rounded-lg"><i class="fa-solid fa-volume-high text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rule 5 -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+                        <div class="flex items-center gap-2 text-emerald-700 font-bold text-base mb-2">
+                            <span class="bg-emerald-600 text-white w-6 h-6 rounded-lg flex items-center justify-center text-xs">5</span>
+                            <span>第4文型 (SVOO) の受動態</span>
+                        </div>
+                        <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                            <strong>【日本語】</strong> 目的語が2つ（人・もの）ある文は2通りの受動態が作れます。「もの」を主語にするときは人の前に <strong>to</strong> または <strong>for</strong> を補います。<br>
+                            <span class="text-rose-600 font-semibold">※注意：buy, make, cook などは原則「もの」のみを主語にします（for＋人）。</span>
+                        </p>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-3">
+                            <strong>[English]</strong> Verbs with two objects allow two passive forms. When the direct object (thing) becomes the subject, add <strong>to</strong> or <strong>for</strong> before the person. (Verbs like <em>buy/make</em> only take the thing as subject).
+                        </p>
+                        <div class="space-y-2 bg-white p-3 rounded-xl border border-slate-200">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-xs">The ring <span class="text-emerald-600 font-bold">was given to</span> Angela by Brad.</p>
+                                    <p class="text-[11px] text-slate-500">その指輪はブラッドによってアンジェラに与えられた。</p>
+                                </div>
+                                <button onclick="speakText('The ring was given to Angela by Brad.')" class="audio-btn shrink-0 bg-emerald-50 text-emerald-600 p-1.5 rounded-lg"><i class="fa-solid fa-volume-high text-xs"></i></button>
+                            </div>
+                            <div class="flex items-start justify-between gap-2 pt-2 border-t border-slate-100">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-xs">This dress <span class="text-emerald-600 font-bold">was made for</span> me by Mary.</p>
+                                    <p class="text-[11px] text-slate-500">このドレスはメアリーによって私のために作られた。</p>
+                                </div>
+                                <button onclick="speakText('This dress was made for me by Mary.')" class="audio-btn shrink-0 bg-emerald-50 text-emerald-600 p-1.5 rounded-lg"><i class="fa-solid fa-volume-high text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unit 22 Practice Problems Container -->
+            <div id="u22-practice" class="space-y-6"></div>
+        </section>
+
+        <!-- ==================== UNIT 23 SECTION ==================== -->
+        <section id="section-unit23" class="tab-section hidden space-y-8">
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-purple-600 bg-purple-50 px-3 py-1 rounded-full">Unit 23 / SVOCと重要熟語表現</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">受動態（3）— SVOC &amp; Idiomatic Passive Expressions</h2>
+                        <p class="text-slate-600 text-sm mt-1">第5文型(SVOC)の受動態・by以外の前置詞を使う受動態・感情や状態を表す受動態</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="scrollToSection('u23-grammar')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition">文法解説</button>
+                        <button onclick="scrollToSection('u23-practice')" class="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-sm font-semibold transition">練習問題へ</button>
+                    </div>
+                </div>
+
+                <!-- Bilingual Grammar Guide Unit 23 -->
+                <div id="u23-grammar" class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <!-- Rule 1 -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+                        <div class="flex items-center gap-2 text-purple-700 font-bold text-base mb-2">
+                            <span class="bg-purple-600 text-white w-6 h-6 rounded-lg flex items-center justify-center text-xs">1</span>
+                            <span>第5文型 (SVOC) の受動態</span>
+                        </div>
+                        <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                            <strong>【日本語】</strong> 〈S ＋ V ＋ O ＋ C〉の文を受動態にするときは、目的語 O を主語にし、補語 C はそのまま過去分詞の後ろに残します（<strong>〈O ＋ be動詞 ＋ 過去分詞 ＋ C〉</strong>）。
+                        </p>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-3">
+                            <strong>[English]</strong> In SVOC sentences, the object (O) becomes the subject, and the complement (C) remains directly after the past participle: <strong>O + be + p.p. + C</strong>.
+                        </p>
+                        <div class="space-y-2 bg-white p-3 rounded-xl border border-slate-200">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-xs">The girl <span class="text-purple-600 font-bold">is called</span> Angela.</p>
+                                    <p class="text-[11px] text-slate-500">その少女はアンジェラと呼ばれている。</p>
+                                </div>
+                                <button onclick="speakText('The girl is called Angela.')" class="audio-btn shrink-0 bg-purple-50 text-purple-600 p-1.5 rounded-lg"><i class="fa-solid fa-volume-high text-xs"></i></button>
+                            </div>
+                            <div class="flex items-start justify-between gap-2 pt-2 border-t border-slate-100">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-xs">The door <span class="text-purple-600 font-bold">was left open</span> by Mike.</p>
+                                    <p class="text-[11px] text-slate-500">そのドアはマイクによって開けっ放しにされた。</p>
+                                </div>
+                                <button onclick="speakText('The door was left open by Mike.')" class="audio-btn shrink-0 bg-purple-50 text-purple-600 p-1.5 rounded-lg"><i class="fa-solid fa-volume-high text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rule 2 -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+                        <div class="flex items-center gap-2 text-blue-700 font-bold text-base mb-2">
+                            <span class="bg-blue-600 text-white w-6 h-6 rounded-lg flex items-center justify-center text-xs">2</span>
+                            <span>前置詞に注意すべき受動態</span>
+                        </div>
+                        <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                            <strong>【日本語】</strong> by 以外の前置詞と結びつく重要表現です：<br>
+                            ・<strong>be known to</strong> 〜（〜に知られている）<br>
+                            ・<strong>be covered with</strong> 〜（〜でおおわれている）<br>
+                            ・<strong>be filled with</strong> 〜（〜で満たされている）<br>
+                            ・<strong>be injured / killed in</strong> 〜（〜でけがをする／亡くなる）
+                        </p>
+                        <div class="space-y-2 bg-white p-3 rounded-xl border border-slate-200 mt-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-xs">The mountain <span class="text-blue-600 font-bold">is covered with</span> snow.</p>
+                                    <p class="text-[11px] text-slate-500">その山は雪でおおわれている。</p>
+                                </div>
+                                <button onclick="speakText('The mountain is covered with snow.')" class="audio-btn shrink-0 bg-blue-50 text-blue-600 p-1.5 rounded-lg"><i class="fa-solid fa-volume-high text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rule 3 -->
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+                        <div class="flex items-center gap-2 text-emerald-700 font-bold text-base mb-2">
+                            <span class="bg-emerald-600 text-white w-6 h-6 rounded-lg flex items-center justify-center text-xs">3</span>
+                            <span>感情・状態を表す受動態の熟語</span>
+                        </div>
+                        <p class="text-xs text-slate-700 leading-relaxed mb-2">
+                            <strong>【日本語】</strong><br>
+                            ・<strong>be interested in</strong>（〜に興味がある）<br>
+                            ・<strong>be surprised at [by]</strong>（〜に驚く）<br>
+                            ・<strong>be shocked at [by]</strong>（〜にショックを受ける）<br>
+                            ・<strong>be pleased with [at/about/by]</strong>（〜に喜んでいる）<br>
+                            ・<strong>be worried about</strong>（〜について心配している）<br>
+                            ・<strong>be excited about [at/by]</strong>（〜に興奮している）<br>
+                            ・<strong>be born / be raised</strong>（生まれる／育つ）
+                        </p>
+                        <div class="space-y-2 bg-white p-3 rounded-xl border border-slate-200 mt-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <p class="font-semibold text-slate-900 text-xs">I <span class="text-emerald-600 font-bold">was born and raised</span> in Japan.</p>
+                                    <p class="text-[11px] text-slate-500">私は日本で生まれ育った。</p>
+                                </div>
+                                <button onclick="speakText('I was born and raised in Japan.')" class="audio-btn shrink-0 bg-emerald-50 text-emerald-600 p-1.5 rounded-lg"><i class="fa-solid fa-volume-high text-xs"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Unit 23 Practice Problems Container -->
+            <div id="u23-practice" class="space-y-6"></div>
+        </section>
+
+        <!-- ==================== MOCK EXAM (模擬試験) SECTION ==================== -->
+        <section id="section-mockexam" class="tab-section hidden space-y-6">
+            
+            <!-- Exam Header & Student Registration Card -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-5">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full">100点満点 / 45問構成</span>
+                            <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">各問 最大2回まで解答可能</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">受動態 総合模擬試験 (Comprehensive Mock Exam)</h2>
+                        <p class="text-sm text-slate-600 mt-1">
+                            各問題につき<strong>最大2回まで</strong>挑戦できます。1回目で間違えた場合は、すぐに再挑戦のメッセージが表示されます。すべての解答は端末に自動保存されます。
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 no-print">
+                        <button onclick="resetExamProgress()" class="px-4 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold transition">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> 試験データをリセット
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Student Information Input Form (Required before starting) -->
+                <div id="student-registration-box" class="mt-6 bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-id-card text-blue-600"></i> 受験者情報入力（試験開始前に必ず入力してください）
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="student-class" class="block text-sm font-bold text-slate-700 mb-1">クラス (Class) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="student-class" placeholder="例: 2年A組 / 2-1" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-slate-900 font-medium">
+                        </div>
+                        <div>
+                            <label for="student-number" class="block text-sm font-bold text-slate-700 mb-1">出席番号 (Student Number) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="student-number" placeholder="例: 15番 / 15" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-slate-900 font-medium">
+                        </div>
+                        <div>
+                            <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1">氏名 (Full Name) <span class="text-rose-500">*</span></label>
+                            <input type="text" id="student-name" placeholder="例: 山田 太郎" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-slate-900 font-medium">
+                        </div>
+                    </div>
+                    <div class="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <p id="reg-error-msg" class="text-sm text-rose-600 font-bold hidden">
+                            <i class="fa-solid fa-circle-exclamation mr-1"></i> クラス・出席番号・氏名をすべて入力してから開始してください。
+                        </p>
+                        <button id="start-exam-btn" onclick="startMockExam()" class="sm:ml-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i> 模擬試験を開始する (Start Exam)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Printable Student Info Header (Visible once started & in Print) -->
+                <div id="exam-active-banner" class="hidden mt-6 bg-blue-50/80 border border-blue-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-6 text-sm">
+                        <div><span class="text-slate-500 font-semibold">クラス：</span><span id="display-class" class="font-extrabold text-slate-900 text-base"></span></div>
+                        <div><span class="text-slate-500 font-semibold">出席番号：</span><span id="display-number" class="font-extrabold text-slate-900 text-base"></span></div>
+                        <div><span class="text-slate-500 font-semibold">氏名：</span><span id="display-name" class="font-extrabold text-slate-900 text-base"></span></div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-bold text-blue-700 bg-blue-100 px-3 py-1.5 rounded-lg">
+                            <i class="fa-solid fa-floppy-disk mr-1"></i> 自動保存中 (Local Storage)
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Scoreboard Result Banner (Shown after 自己採点) -->
+                <div id="exam-score-banner" class="hidden mt-6 bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-2xl p-6 shadow-lg">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">自己採点結果 / Official Score Report</span>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold mt-2 flex items-baseline gap-3">
+                                <span>得点：<span id="final-score-value" class="text-4xl sm:text-5xl text-yellow-300">0</span> / 100 点</span>
+                            </h3>
+                            <p id="score-feedback-text" class="text-emerald-100 text-sm mt-2 font-medium"></p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-3 no-print">
+                            <button onclick="printExamPDF()" class="px-6 py-3.5 bg-white text-emerald-800 hover:bg-emerald-50 font-extrabold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-file-pdf text-rose-600 text-lg"></i> PDF保存・印刷 (Save PDF / Print)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mock Exam Questions Container -->
+            <div id="mock-exam-questions-wrapper" class="hidden space-y-6">
+                <div id="mock-exam-list" class="space-y-4"></div>
+
+                <!-- Bottom Action Bar: 自己採点 & PDF保存・印刷 -->
+                <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 no-print">
+                    <div class="text-sm text-slate-600">
+                        <p class="font-bold text-slate-800">すべての問題に解答したら「自己採点」を押してください。</p>
+                        <p class="text-xs">自己採点後に「PDF保存・印刷」ボタンから提出用PDFを作成できます。</p>
+                    </div>
+                    <div class="flex flex-wrap gap-3 w-full sm:w-auto justify-end">
+                        <button onclick="gradeMockExam()" class="w-full sm:w-auto px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl shadow-md transition flex items-center justify-center gap-2 text-base">
+                            <i class="fa-solid fa-check-double"></i> 自己採点 (Self-Grade)
+                        </button>
+                        <button id="bottom-pdf-btn" onclick="printExamPDF()" class="hidden w-full sm:w-auto px-6 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-extrabold rounded-xl shadow-md transition flex items-center justify-center gap-2 text-base">
+                            <i class="fa-solid fa-print"></i> PDF保存・印刷
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TEACHER PORTAL SECTION ==================== -->
+        <section id="section-teacher" class="tab-section hidden space-y-6">
+            
+            <!-- Password Lock Screen -->
+            <div id="teacher-login-box" class="max-w-md mx-auto bg-white rounded-2xl p-8 shadow-md border border-slate-200 text-center">
+                <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Teacher Portal</h2>
+                <p class="text-sm text-slate-600 mt-1">教員用管理ポータル（試験問題・解答解説・解答用紙のダウンロード）</p>
+                
+                <div class="mt-6 text-left">
+                    <label for="teacher-password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">パスワード (Password)</label>
+                    <input type="password" id="teacher-password" placeholder="パスワードを入力" onkeydown="if(event.key==='Enter') verifyTeacherPassword()" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-center text-lg tracking-widest font-bold">
+                    <p id="teacher-login-error" class="text-xs text-rose-600 font-bold mt-2 hidden text-center">
+                        <i class="fa-solid fa-triangle-exclamation mr-1"></i> パスワードが正しくありません。
+                    </p>
+                </div>
+
+                <button onclick="verifyTeacherPassword()" class="mt-5 w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow transition">
+                    ロック解除 (Unlock Portal)
+                </button>
+            </div>
+
+            <!-- Unlocked Teacher Dashboard -->
+            <div id="teacher-dashboard" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
+                    <div>
+                        <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">Authenticated Teacher Access</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900 mt-2">教員用ダウンロード＆印刷センター</h2>
+                        <p class="text-sm text-slate-600 mt-1">定期考査・小テスト用の「試験問題」「模範解答・解説」「解答用紙（生徒配布用）」を印刷またはWord/HTML形式でダウンロードできます。</p>
+                    </div>
+                    <button onclick="lockTeacherPortal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold self-start">
+                        <i class="fa-solid fa-lock mr-1"></i> ロックする
+                    </button>
+                </div>
+
+                <!-- Download / Print Action Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 no-print">
+                    <!-- Card 1: Exam Paper -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center text-xl mb-4">
+                                <i class="fa-solid fa-file-lines"></i>
+                            </div>
+                            <h3 class="text-lg font-extrabold text-slate-900">1. 模擬試験 問題用紙</h3>
+                            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                全45問（100点満点）のテスト問題用紙です。A4印刷・PDF保存またはWord(.doc)形式でダウンロードできます。
+                            </p>
+                        </div>
+                        <div class="mt-6 space-y-2">
+                            <button onclick="renderTeacherDocument('exam', true)" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-print"></i> プレビュー＆PDF印刷
+                            </button>
+                            <button onclick="downloadTeacherDocFile('exam')" class="w-full py-2.5 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold rounded-xl text-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-download"></i> Word形式でダウンロード (.doc)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Answer Key -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center text-xl mb-4">
+                                <i class="fa-solid fa-square-check"></i>
+                            </div>
+                            <h3 class="text-lg font-extrabold text-slate-900">2. 模範解答・配点表</h3>
+                            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                全45問の正解・配点（1点／2点）・日本語訳をまとめた教員用模範解答シートです。
+                            </p>
+                        </div>
+                        <div class="mt-6 space-y-2">
+                            <button onclick="renderTeacherDocument('answers', true)" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-print"></i> プレビュー＆PDF印刷
+                            </button>
+                            <button onclick="downloadTeacherDocFile('answers')" class="w-full py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold rounded-xl text-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-download"></i> Word形式でダウンロード (.doc)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Answer Sheet (解答用紙) -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center text-xl mb-4">
+                                <i class="fa-solid fa-table-cells"></i>
+                            </div>
+                            <h3 class="text-lg font-extrabold text-slate-900">3. 解答用紙 (Answer Sheet)</h3>
+                            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                クラス・出席番号・氏名欄および得点欄付きの生徒配布用「解答用紙」です。紙での一斉試験にご活用ください。
+                            </p>
+                        </div>
+                        <div class="mt-6 space-y-2">
+                            <button onclick="renderTeacherDocument('sheet', true)" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-print"></i> プレビュー＆PDF印刷
+                            </button>
+                            <button onclick="downloadTeacherDocFile('sheet')" class="w-full py-2.5 bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold rounded-xl text-sm transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-download"></i> Word形式でダウンロード (.doc)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Teacher Document Preview Container -->
+                <div id="teacher-preview-container" class="hidden bg-white rounded-2xl p-8 shadow-md border border-slate-300">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-6 no-print">
+                        <h3 id="teacher-preview-title" class="text-lg font-extrabold text-slate-800">ドキュメントプレビュー</h3>
+                        <button onclick="window.print()" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-print"></i> このまま印刷 / PDF保存
+                        </button>
+                    </div>
+                    <div id="teacher-preview-content"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 mt-12 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+            <p class="font-semibold text-slate-300">受動態ForClassTest — Interactive Bilingual Passive Voice Platform</p>
+            <p>Audio powered by Web Speech API (English TTS) • Local Storage Auto-Save Enabled</p>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT LOGIC & DATA ==================== -->
+    <script>
+        // =========================================================================
+        // 1. SPEECH SYNTHESIS (ENGLISH AUDIO FOR EVERY SENTENCE)
+        // =========================================================================
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast('お使いのブラウザは音声読み上げに対応していません。', 'error');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            // Clean underscores or placeholders if any exist
+            const cleanText = text.replace(/_{2,}/g, ' blank ').replace(/\s+/g, ' ').trim();
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'en-US';
+            const rateSelect = document.getElementById('speech-rate');
+            utterance.rate = rateSelect ? parseFloat(rateSelect.value) : 0.95;
+
+            // Prefer natural English voice if available
+            const voices = window.speechSynthesis.getVoices();
+            const enVoice = voices.find(v => v.lang === 'en-US' && (v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Natural'))) 
+                         || voices.find(v => v.lang.startsWith('en'));
+            if (enVoice) utterance.voice = enVoice;
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Ensure voices load asynchronously
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+        }
+
+        // =========================================================================
+        // 2. TOAST NOTIFICATION SYSTEM (NO alert() OR confirm())
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-500',
+                warning: 'bg-amber-500 text-slate-950 border-amber-400',
+                info: 'bg-slate-800 text-white border-slate-700'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-xmark',
+                warning: 'fa-triangle-exclamation',
+                info: 'fa-circle-info'
+            };
+            toast.className = `${colors[type] || colors.info} border px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-bold transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto max-w-md`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        // =========================================================================
+        // 3. COMPLETE CURRICULUM DATA (ALL PROBLEMS FROM UNIT 21, 22, 23 DOCX)
+        // =========================================================================
+        // Note: Dropdown options have NO hints, and every problem includes full Japanese translation & English TTS audio.
+        const unitsData = {
+            unit21: [
+                {
+                    sectionTitle: "1. 「…される」は受動態〈be動詞＋過去分詞〉で表す (Dropdown Multiple Choice)",
+                    instructionJa: "次の日本文に合うように、ドロップダウンメニューから適切な〈be動詞＋過去分詞〉を選びなさい。",
+                    instructionEn: "Choose the correct passive verb form from the dropdown menu to match the Japanese sentence.",
+                    items: [
+                        { id: "u21-1-1", type: "dropdown", ja: "校門は午後７時に閉められる。", prefix: "The school gate", suffix: "at 7 p.m.", options: ["is closed", "was closed", "are closed", "is closing"], answer: "is closed", fullEn: "The school gate is closed at 7 p.m." },
+                        { id: "u21-1-2", type: "dropdown", ja: "この寺は江戸時代に建てられた。", prefix: "This temple", suffix: "in the Edo period.", options: ["was built", "is built", "were built", "was builded"], answer: "was built", fullEn: "This temple was built in the Edo period." },
+                        { id: "u21-1-3", type: "dropdown", ja: "カナダでは英語とフランス語が話されている。", prefix: "English and French", suffix: "in Canada.", options: ["are spoken", "is spoken", "were spoken", "are speaked"], answer: "are spoken", fullEn: "English and French are spoken in Canada." },
+                        { id: "u21-1-4", type: "dropdown", ja: "私たちはその祭りに招待された。", prefix: "We", suffix: "to the festival.", options: ["were invited", "was invited", "are invited", "invited"], answer: "were invited", fullEn: "We were invited to the festival." },
+                        { id: "u21-1-5", type: "dropdown", ja: "このかわいい人形はあの店で売られていた。", prefix: "This pretty doll", suffix: "at that shop.", options: ["was sold", "is sold", "were sold", "was selled"], answer: "was sold", fullEn: "This pretty doll was sold at that shop." },
+                        { id: "u21-1-6", type: "dropdown", ja: "毎年，熱帯雨林の多くの木が切り倒される。", prefix: "A lot of trees in the rainforest", suffix: "down every year.", options: ["are cut", "is cut", "were cut", "are cutted"], answer: "are cut", fullEn: "A lot of trees in the rainforest are cut down every year." },
+                        { id: "u21-1-7", type: "dropdown", ja: "あの作家は世界中で知られている。", prefix: "That writer", suffix: "all over the world.", options: ["is known", "was known", "are known", "is knew"], answer: "is known", fullEn: "That writer is known all over the world." },
+                        { id: "u21-1-8", type: "dropdown", ja: "私の財布はスーパーの前で発見された。", prefix: "My wallet", suffix: "in front of the supermarket.", options: ["was found", "is found", "were found", "was founded"], answer: "was found", fullEn: "My wallet was found in front of the supermarket." }
+                    ]
+                },
+                {
+                    sectionTitle: "2. 助動詞を使う受動態：助動詞＋be＋過去分詞 (Word Scramble / Tap to Build)",
+                    instructionJa: "次の日本文に合うように、語句をタップ（または入力）して正しい語順に並べ替えなさい。",
+                    instructionEn: "Arrange the words in the correct order to match the Japanese meaning.",
+                    items: [
+                        { id: "u21-2-1", type: "scramble", ja: "ここでは，夜にたくさんの星が見られる。", words: ["stars", "of", "a", "be", "lot", "can", "seen"], suffix: "at night here.", answer: "A lot of stars can be seen", fullEn: "A lot of stars can be seen at night here." },
+                        { id: "u21-2-2", type: "scramble", ja: "その仕事は１週間で終わるだろう。", words: ["a", "done", "in", "the work", "be", "will"], suffix: "week.", answer: "The work will be done in a", fullEn: "The work will be done in a week." },
+                        { id: "u21-2-3", type: "scramble", ja: "新しいロボットがこの大学で発明されるかもしれない。", words: ["this university", "invented", "be", "a new robot", "at", "may"], suffix: ".", answer: "A new robot may be invented at this university", fullEn: "A new robot may be invented at this university." },
+                        { id: "u21-2-4", type: "scramble", ja: "これらのDVDは明日までに返却しなければならない。", words: ["must", "by", "these DVDs", "returned", "tomorrow", "be"], suffix: ".", answer: "These DVDs must be returned by tomorrow", fullEn: "These DVDs must be returned by tomorrow." }
+                    ]
+                },
+                {
+                    sectionTitle: "3. 受動態の否定文・疑問文 (Sentence Transformation - Dropdown & Input)",
+                    instructionJa: "指示にしたがって書きかえた文として正しいものをドロップダウンから選びなさい。",
+                    instructionEn: "Select the correctly transformed negative or interrogative passive sentence.",
+                    items: [
+                        { id: "u21-3-1", type: "dropdown", ja: "元の文: The back door is locked. →（主語を The windows に変えて，否定文に）\n意味：その窓には鍵がかかっていません。", prefix: "", suffix: "", options: ["The windows are not locked.", "The windows is not locked.", "The windows were not locked.", "The windows do not locked."], answer: "The windows are not locked.", fullEn: "The windows are not locked." },
+                        { id: "u21-3-2", type: "dropdown", ja: "元の文: These coats were made in France. →（主語を That coat に変えて，否定文に）\n意味：あのコートはフランス製ではありませんでした。", prefix: "", suffix: "", options: ["That coat was not made in France.", "That coat were not made in France.", "That coat is not made in France.", "That coat did not made in France."], answer: "That coat was not made in France.", fullEn: "That coat was not made in France." },
+                        { id: "u21-3-3", type: "dropdown", ja: "元の文: Jim’s bicycle was washed last Sunday. →（主語を Their bicycles に変えて，否定文に）\n意味：彼らの自転車は先週の日曜日に洗われませんでした。", prefix: "", suffix: "", options: ["Their bicycles were not washed last Sunday.", "Their bicycles was not washed last Sunday.", "Their bicycles are not washed last Sunday.", "Their bicycles did not washed last Sunday."], answer: "Their bicycles were not washed last Sunday.", fullEn: "Their bicycles were not washed last Sunday." },
+                        { id: "u21-3-4", type: "dropdown", ja: "元の文: The magazine was sent to you last week. →（主語を the books に変えて，疑問文に）\n意味：その本は先週あなたに送られましたか。", prefix: "", suffix: "", options: ["Were the books sent to you last week?", "Was the books sent to you last week?", "Are the books sent to you last week?", "Did the books sent to you last week?"], answer: "Were the books sent to you last week?", fullEn: "Were the books sent to you last week?" },
+                        { id: "u21-3-5", type: "dropdown", ja: "元の文: These pictures were taken ten years ago. →（主語を that picture に変えて，疑問文に）\n意味：あの写真は10年前に撮られましたか。", prefix: "", suffix: "", options: ["Was that picture taken ten years ago?", "Were that picture taken ten years ago?", "Is that picture taken ten years ago?", "Did that picture taken ten years ago?"], answer: "Was that picture taken ten years ago?", fullEn: "Was that picture taken ten years ago?" }
+                    ]
+                },
+                {
+                    sectionTitle: "4. 疑問詞を用いた受動態の疑問文 (Word Scramble)",
+                    instructionJa: "次の日本文に合うように、語句を並べ替えて疑問文を作りなさい。",
+                    instructionEn: "Arrange the words to form a wh-question in the passive voice.",
+                    items: [
+                        { id: "u21-4-1", type: "scramble", ja: "この絵はいつ描かれたのですか。", words: ["this", "was", "when", "painted", "picture"], suffix: "?", answer: "When was this picture painted", fullEn: "When was this picture painted?" },
+                        { id: "u21-4-2", type: "scramble", ja: "その美しい鳥はどこで捕まえられましたか。", words: ["caught", "was", "where", "bird", "beautiful", "the"], suffix: "?", answer: "Where was the beautiful bird caught", fullEn: "Where was the beautiful bird caught?" },
+                        { id: "u21-4-3", type: "scramble", ja: "パーティーでは何曲歌われましたか。", words: ["sung", "the party", "songs", "how", "were", "many", "at"], suffix: "?", answer: "How many songs were sung at the party", fullEn: "How many songs were sung at the party?" },
+                        { id: "u21-4-4", type: "scramble", ja: "何がその店から盗まれましたか。", words: ["from", "was", "that store", "what", "stolen"], suffix: "?", answer: "What was stolen from that store", fullEn: "What was stolen from that store?" },
+                        { id: "u21-4-5", type: "scramble", ja: "なぜ彼らはテレビでインタビューを受けたのですか。", words: ["were", "why", "TV", "they", "on", "interviewed"], suffix: "?", answer: "Why were they interviewed on TV", fullEn: "Why were they interviewed on TV?" }
+                    ]
+                }
+            ],
+            unit22: [
+                {
+                    sectionTitle: "1. 行為者を表す場合には by ... を用いる (Dropdown Multiple Choice)",
+                    instructionJa: "能動態の文の目的語を主語にした受動態の英文をドロップダウンから選びなさい。",
+                    instructionEn: "Choose the correct passive sentence with 'by + agent'.",
+                    items: [
+                        { id: "u22-1-1", type: "dropdown", ja: "能動態: Mike finished the work last week.\n意味：その仕事は先週マイクによって終えられた。", prefix: "", suffix: "", options: ["The work was finished by Mike last week.", "The work is finished by Mike last week.", "The work were finished by Mike last week.", "The work finished by Mike last week."], answer: "The work was finished by Mike last week.", fullEn: "The work was finished by Mike last week." },
+                        { id: "u22-1-2", type: "dropdown", ja: "能動態: Tom broke the window yesterday.\n意味：その窓は昨日トムによって割られた。", prefix: "", suffix: "", options: ["The window was broken by Tom yesterday.", "The window was broke by Tom yesterday.", "The window is broken by Tom yesterday.", "The window were broken by Tom yesterday."], answer: "The window was broken by Tom yesterday.", fullEn: "The window was broken by Tom yesterday." },
+                        { id: "u22-1-3", type: "dropdown", ja: "能動態: A lot of foreign tourists visit Kyoto every year.\n意味：京都は毎年多くの外国人観光客によって訪れられる。", prefix: "", suffix: "", options: ["Kyoto is visited by a lot of foreign tourists every year.", "Kyoto was visited by a lot of foreign tourists every year.", "Kyoto are visited by a lot of foreign tourists every year.", "Kyoto visited by a lot of foreign tourists every year."], answer: "Kyoto is visited by a lot of foreign tourists every year.", fullEn: "Kyoto is visited by a lot of foreign tourists every year." },
+                        { id: "u22-1-4", type: "dropdown", ja: "能動態: Bell invented the telephone in 1876.\n意味：電話は1876年にベルによって発明された。", prefix: "", suffix: "", options: ["The telephone was invented by Bell in 1876.", "The telephone is invented by Bell in 1876.", "The telephone were invented by Bell in 1876.", "The telephone invented by Bell in 1876."], answer: "The telephone was invented by Bell in 1876.", fullEn: "The telephone was invented by Bell in 1876." }
+                    ]
+                },
+                {
+                    sectionTitle: "2. 群動詞を使う受動態 (Dropdown Multiple Choice)",
+                    instructionJa: "群動詞を1つのまとまりとして受動態に書きかえた英文を選びなさい。",
+                    instructionEn: "Select the correct passive sentence preserving the phrasal verb particle.",
+                    items: [
+                        { id: "u22-2-1", type: "dropdown", ja: "能動態: Two young women talked to me.\n意味：私は2人の若い女性に話しかけられた。", prefix: "", suffix: "", options: ["I was talked to by two young women.", "I was talked by two young women.", "I were talked to by two young women.", "I am talked to by two young women."], answer: "I was talked to by two young women.", fullEn: "I was talked to by two young women." },
+                        { id: "u22-2-2", type: "dropdown", ja: "能動態: Mrs. Smith takes care of our cats during our summer vacation.\n意味：私たちの猫は夏休みの間スミス夫人に世話をされる。", prefix: "", suffix: "", options: ["Our cats are taken care of by Mrs. Smith during our summer vacation.", "Our cats are taken care by Mrs. Smith during our summer vacation.", "Our cats is taken care of by Mrs. Smith during our summer vacation.", "Our cats were taken care of by Mrs. Smith during our summer vacation."], answer: "Our cats are taken care of by Mrs. Smith during our summer vacation.", fullEn: "Our cats are taken care of by Mrs. Smith during our summer vacation." },
+                        { id: "u22-2-3", type: "dropdown", ja: "能動態: A lot of students look up to Mr. Green.\n意味：グリーン先生は多くの生徒から尊敬されている。", prefix: "", suffix: "", options: ["Mr. Green is looked up to by a lot of students.", "Mr. Green is looked up by a lot of students.", "Mr. Green is looked to by a lot of students.", "Mr. Green was looked up to by a lot of students."], answer: "Mr. Green is looked up to by a lot of students.", fullEn: "Mr. Green is looked up to by a lot of students." },
+                        { id: "u22-2-4", type: "dropdown", ja: "能動態: A Chinese couple brought up him.\n意味：彼は中国人の夫婦によって育てられた。", prefix: "", suffix: "", options: ["He was brought up by a Chinese couple.", "He was brought by a Chinese couple.", "Him was brought up by a Chinese couple.", "He is brought up by a Chinese couple."], answer: "He was brought up by a Chinese couple.", fullEn: "He was brought up by a Chinese couple." }
+                    ]
+                },
+                {
+                    sectionTitle: "3. 進行形の受動態「…されているところだ」：be動詞＋being＋過去分詞 (Dropdown)",
+                    instructionJa: "次の日本文に合うように、適切な〈be動詞＋being＋過去分詞〉を選びなさい。",
+                    instructionEn: "Choose the correct progressive passive form.",
+                    items: [
+                        { id: "u22-3-1", type: "dropdown", ja: "その橋は当時，建設されているところだった。", prefix: "The bridge", suffix: "at that time.", options: ["was being built", "is being built", "was been built", "were being built"], answer: "was being built", fullEn: "The bridge was being built at that time." },
+                        { id: "u22-3-2", type: "dropdown", ja: "私の父の車は今，修理されているところだ。", prefix: "My father’s car", suffix: "now.", options: ["is being repaired", "was being repaired", "is been repaired", "are being repaired"], answer: "is being repaired", fullEn: "My father’s car is being repaired now." },
+                        { id: "u22-3-3", type: "dropdown", ja: "彼の新しい小説は今，書かれているところだ。", prefix: "His new novel", suffix: "now.", options: ["is being written", "was being written", "is being wrote", "is been written"], answer: "is being written", fullEn: "His new novel is being written now." },
+                        { id: "u22-3-4", type: "dropdown", ja: "それらの古木は切り倒されているところだった。", prefix: "The old trees", suffix: "down.", options: ["were being cut", "was being cut", "are being cut", "were been cut"], answer: "were being cut", fullEn: "The old trees were being cut down." }
+                    ]
+                },
+                {
+                    sectionTitle: "4. 完了形の受動態：have[has] been＋過去分詞 (Dropdown)",
+                    instructionJa: "次の日本文に合うように、適切な完了形の受動態を選びなさい。",
+                    instructionEn: "Choose the correct perfect passive form.",
+                    items: [
+                        { id: "u22-4-1", type: "dropdown", ja: "そのスニーカーは2週間，売り切れている。", prefix: "Those sneakers have", suffix: "out for two weeks.", options: ["been sold", "being sold", "been sell", "was sold"], answer: "been sold", fullEn: "Those sneakers have been sold out for two weeks." },
+                        { id: "u22-4-2", type: "dropdown", ja: "そのケーキはトムによってすでに食べられてしまった。", prefix: "The cake has already", suffix: "by Tom.", options: ["been eaten", "being eaten", "been ate", "was eaten"], answer: "been eaten", fullEn: "The cake has already been eaten by Tom." },
+                        { id: "u22-4-3", type: "dropdown", ja: "この問題は長い間ずっと論議されている。", prefix: "This problem", suffix: "for a long time.", options: ["has been discussed", "have been discussed", "is been discussed", "was being discussed"], answer: "has been discussed", fullEn: "This problem has been discussed for a long time." },
+                        { id: "u22-4-4", type: "dropdown", ja: "このクラシック音楽は多くの人にずっと愛されている。", prefix: "This classical music", suffix: "by many people.", options: ["has been loved", "have been loved", "has being loved", "was been loved"], answer: "has been loved", fullEn: "This classical music has been loved by many people." },
+                        { id: "u22-4-5", type: "dropdown", ja: "そのスイートルームはまだ一度も使われたことがない。", prefix: "The suite", suffix: "yet.", options: ["has never been used", "have never been used", "has never being used", "was never been used"], answer: "has never been used", fullEn: "The suite has never been used yet." }
+                    ]
+                },
+                {
+                    sectionTitle: "5. SVOOの受動態 (Dropdown Multiple Choice)",
+                    instructionJa: "第4文型(SVOO)の文を受動態に書きかえた英文として正しいものを選びなさい。",
+                    instructionEn: "Choose the correct passive form for the SVOO sentence.",
+                    items: [
+                        { id: "u22-5-1", type: "dropdown", ja: "能動態: My mother bought me a big birthday cake.\n意味：大きな誕生日ケーキが母によって私に買われた。", prefix: "", suffix: "", options: ["A big birthday cake was bought for me by my mother.", "A big birthday cake was bought to me by my mother.", "I was bought a big birthday cake by my mother.", "A big birthday cake is bought for me by my mother."], answer: "A big birthday cake was bought for me by my mother.", fullEn: "A big birthday cake was bought for me by my mother." },
+                        { id: "u22-5-2", type: "dropdown", ja: "能動態: Nana showed me some pictures.\n意味：私はナナによって何枚かの写真を見せられた。", prefix: "", suffix: "", options: ["I was shown some pictures by Nana.", "I was showed some pictures by Nana.", "Some pictures was shown to me by Nana.", "I am shown some pictures by Nana."], answer: "I was shown some pictures by Nana.", fullEn: "I was shown some pictures by Nana." },
+                        { id: "u22-5-3", type: "dropdown", ja: "能動態: Mike told Lisa an interesting story.\n意味：おもしろい話がマイクによってリサに話された。", prefix: "", suffix: "", options: ["An interesting story was told to Lisa by Mike.", "An interesting story was told for Lisa by Mike.", "An interesting story were told to Lisa by Mike.", "An interesting story was telled to Lisa by Mike."], answer: "An interesting story was told to Lisa by Mike.", fullEn: "An interesting story was told to Lisa by Mike." },
+                        { id: "u22-5-4", type: "dropdown", ja: "能動態: Ms. Brown gave those students a lot of homework.\n意味：それらの生徒たちはブラウン先生によってたくさんの宿題を与えられた。", prefix: "", suffix: "", options: ["Those students were given a lot of homework by Ms. Brown.", "Those students was given a lot of homework by Ms. Brown.", "Those students were gave a lot of homework by Ms. Brown.", "Those students are given a lot of homework by Ms. Brown."], answer: "Those students were given a lot of homework by Ms. Brown.", fullEn: "Those students were given a lot of homework by Ms. Brown." },
+                        { id: "u22-5-5", type: "dropdown", ja: "能動態: Ken sent Jane a Christmas card.\n意味：クリスマスカードがケンによってジェーンに送られた。", prefix: "", suffix: "", options: ["A Christmas card was sent to Jane by Ken.", "A Christmas card was sent for Jane by Ken.", "A Christmas card was sended to Jane by Ken.", "A Christmas card is sent to Jane by Ken."], answer: "A Christmas card was sent to Jane by Ken.", fullEn: "A Christmas card was sent to Jane by Ken." },
+                        { id: "u22-5-6", type: "dropdown", ja: "能動態: Mary made me this dress.\n意味：このドレスはメアリーによって私のために作られた。", prefix: "", suffix: "", options: ["This dress was made for me by Mary.", "This dress was made to me by Mary.", "I was made this dress by Mary.", "This dress is made for me by Mary."], answer: "This dress was made for me by Mary.", fullEn: "This dress was made for me by Mary." }
+                    ]
+                }
+            ],
+            unit23: [
+                {
+                    sectionTitle: "1. SVOCの受動態：O＋be動詞＋過去分詞＋C (Dropdown Multiple Choice)",
+                    instructionJa: "第5文型(SVOC)の目的語(O)を主語にした受動態の英文を選びなさい。",
+                    instructionEn: "Choose the correct passive transformation of the SVOC sentence.",
+                    items: [
+                        { id: "u23-1-1", type: "dropdown", ja: "能動態: My father named me Yuka.\n意味：私は父によってユカと名づけられた。", prefix: "", suffix: "", options: ["I was named Yuka by my father.", "I am named Yuka by my father.", "Me was named Yuka by my father.", "I were named Yuka by my father."], answer: "I was named Yuka by my father.", fullEn: "I was named Yuka by my father." },
+                        { id: "u23-1-2", type: "dropdown", ja: "能動態: Mike left the door open.\n意味：そのドアはマイクによって開けっ放しにされた。", prefix: "", suffix: "", options: ["The door was left open by Mike.", "The door was left opened by Mike.", "The door is left open by Mike.", "The door were left open by Mike."], answer: "The door was left open by Mike.", fullEn: "The door was left open by Mike." },
+                        { id: "u23-1-3", type: "dropdown", ja: "能動態: His classmates call him Hakase.\n意味：彼はクラスメートからハカセと呼ばれている。", prefix: "", suffix: "", options: ["He is called Hakase by his classmates.", "He was called Hakase by his classmates.", "Him is called Hakase by his classmates.", "He is calling Hakase by his classmates."], answer: "He is called Hakase by his classmates.", fullEn: "He is called Hakase by his classmates." },
+                        { id: "u23-1-4", type: "dropdown", ja: "能動態: We elected Sam chairperson.\n意味：サムは私たちによって議長に選ばれた。", prefix: "", suffix: "", options: ["Sam was elected chairperson by us.", "Sam is elected chairperson by us.", "Sam was elected to chairperson by us.", "Sam were elected chairperson by us."], answer: "Sam was elected chairperson by us.", fullEn: "Sam was elected chairperson by us." },
+                        { id: "u23-1-5", type: "dropdown", ja: "能動態: Jessica kept the juice cool.\n意味：そのジュースはジェシカによって冷たく保たれた。", prefix: "", suffix: "", options: ["The juice was kept cool by Jessica.", "The juice is kept cool by Jessica.", "The juice was keeped cool by Jessica.", "The juice were kept cool by Jessica."], answer: "The juice was kept cool by Jessica.", fullEn: "The juice was kept cool by Jessica." }
+                    ]
+                },
+                {
+                    sectionTitle: "2. 前置詞に注意すべき受動態 (Dropdown Multiple Choice)",
+                    instructionJa: "次の日本文に合うように、適切な語句を選びなさい（byは使いません）。",
+                    instructionEn: "Choose the correct passive phrase with the appropriate preposition (do not use 'by').",
+                    items: [
+                        { id: "u23-2-1", type: "dropdown", ja: "その部屋は大勢の聴衆でいっぱいだった。", prefix: "The room", suffix: "a large audience.", options: ["was filled with", "is filled with", "was filled by", "was covered with"], answer: "was filled with", fullEn: "The room was filled with a large audience." },
+                        { id: "u23-2-2", type: "dropdown", ja: "彼の名前は世界中に知られている。", prefix: "His name", suffix: "all the world.", options: ["is known to", "is known by", "is known with", "was known to"], answer: "is known to", fullEn: "His name is known to all the world." },
+                        { id: "u23-2-3", type: "dropdown", ja: "その野原は，春には花でおおわれるだろう。", prefix: "The field will", suffix: "flowers in spring.", options: ["be covered with", "be covered by", "covered with", "be filled in"], answer: "be covered with", fullEn: "The field will be covered with flowers in spring." },
+                        { id: "u23-2-4", type: "dropdown", ja: "多くの人がその戦争で亡くなった。", prefix: "Many people", suffix: "the war.", options: ["were killed in", "was killed in", "were killed by", "are killed with"], answer: "were killed in", fullEn: "Many people were killed in the war." },
+                        { id: "u23-2-5", type: "dropdown", ja: "その少年はその交通事故でけがをした。", prefix: "The boy", suffix: "the traffic accident.", options: ["was injured in", "were injured in", "was injured by", "is injured at"], answer: "was injured in", fullEn: "The boy was injured in the traffic accident." }
+                    ]
+                },
+                {
+                    sectionTitle: "3-A. 受動態を用いた表現（穴埋め選択式）",
+                    instructionJa: "次の日本文に合うように、適切な受動態表現を選びなさい。",
+                    instructionEn: "Choose the correct idiomatic passive expression.",
+                    items: [
+                        { id: "u23-3a-1", type: "dropdown", ja: "トムは日本のアニメに興味がある。", prefix: "Tom", suffix: "Japanese anime.", options: ["is interested in", "is interesting in", "was interested at", "is interested with"], answer: "is interested in", fullEn: "Tom is interested in Japanese anime." },
+                        { id: "u23-3a-2", type: "dropdown", ja: "私はフランスで生まれ育った。", prefix: "I", suffix: "in France.", options: ["was born and raised", "am born and raised", "was born and rose", "were born and raised"], answer: "was born and raised", fullEn: "I was born and raised in France." },
+                        { id: "u23-3a-3", type: "dropdown", ja: "人々はそのニュースにショックを受けている。", prefix: "People", suffix: "the news.", options: ["are shocked at", "is shocked at", "are shocking at", "are shocked with"], answer: "are shocked at", fullEn: "People are shocked at the news." },
+                        { id: "u23-3a-4", type: "dropdown", ja: "彼女は試験の結果にとても喜んでいる。", prefix: "She", suffix: "with the exam results.", options: ["is very pleased", "was very pleasing", "are very pleased", "is very please"], answer: "is very pleased", fullEn: "She is very pleased with the exam results." },
+                        { id: "u23-3a-5", type: "dropdown", ja: "その若い男性たちはサッカーの試合に興奮していた。", prefix: "The young men", suffix: "about the soccer game.", options: ["were excited", "was excited", "were exciting", "are excited"], answer: "were excited", fullEn: "The young men were excited about the soccer game." },
+                        { id: "u23-3a-6", type: "dropdown", ja: "私はヘンリーの突然の訪問に驚いた。", prefix: "I", suffix: "Henry’s sudden visit.", options: ["was surprised at", "was surprising at", "were surprised at", "was surprised in"], answer: "was surprised at", fullEn: "I was surprised at Henry’s sudden visit." }
+                    ]
+                },
+                {
+                    sectionTitle: "3-B. 受動態を用いた表現（並べ替え問題）",
+                    instructionJa: "次の日本文に合うように、語句をタップして正しい語順に並べ替えなさい。",
+                    instructionEn: "Arrange the words to complete the sentence.",
+                    items: [
+                        { id: "u23-3b-1", type: "scramble", ja: "彼女は自分の将来について心配していますか。", words: ["worried", "is", "her", "she", "future", "about"], suffix: "?", answer: "Is she worried about her future", fullEn: "Is she worried about her future?" },
+                        { id: "u23-3b-2", type: "scramble", ja: "スミスさんはあなたからの贈り物を喜ぶだろう。", words: ["be", "your", "Mr. Smith", "with", "pleased", "will", "present"], suffix: ".", answer: "Mr. Smith will be pleased with your present", fullEn: "Mr. Smith will be pleased with your present." },
+                        { id: "u23-3b-3", type: "scramble", ja: "あなたは今，何に興味がありますか。", words: ["in", "are", "what", "interested", "now", "you"], suffix: "?", answer: "What are you interested in now", fullEn: "What are you interested in now?" },
+                        { id: "u23-3b-4", type: "scramble", ja: "彼の発明に世界中の人々が驚いた。", prefix: "People", words: ["over", "surprised", "his invention", "were", "at", "the world", "all"], suffix: ".", answer: "all over the world were surprised at his invention", fullEn: "People all over the world were surprised at his invention." }
+                    ]
+                }
+            ]
+        };
+
+        // =========================================================================
+        // 4. MOCK EXAM DATA (45 QUESTIONS = 100 POINTS TOTAL)
+        //    - Part 1: 1-point questions (10 questions × 1 pt = 10 pts)
+        //    - Part 2: 2-point questions (15 questions × 2 pts = 30 pts)
+        //    - Part 3: 3-point? No, prompt says: "total score for the test is 100 points and must include at least 40 problems (2 pointers and 1 pointer problems)."
+        //    Let's make: 55 questions? Or 45 questions? Wait: if only 2-pointers and 1-pointers:
+        //    Let's do 55 questions! (45 × 2 points = 90 points) + (10 × 1 point = 10 points) = 55 questions = 100 points!
+        //    That satisfies: "at least 40 problems", "2 pointers and 1 pointer problems", and "total score for the test is 100 points"!
+        // =========================================================================
+        const mockExamQuestions = [
+            // --- PART A: 1-Point Questions (10 Questions × 1 pt = 10 pts) ---
+            { id: 1, points: 1, category: "Part 1: 基本の受動態 (1点×10問)", ja: "校門は午後7時に閉められる。", sentence: "The school gate [ ___ ] at 7 p.m.", options: ["is closed", "was closed", "are closed", "closed"], answer: "is closed", fullEn: "The school gate is closed at 7 p.m." },
+            { id: 2, points: 1, category: "Part 1: 基本の受動態 (1点×10問)", ja: "この寺は江戸時代に建てられた。", sentence: "This temple [ ___ ] in the Edo period.", options: ["was built", "is built", "were built", "was builded"], answer: "was built", fullEn: "This temple was built in the Edo period." },
+            { id: 3, points: 1, category: "Part 1: 基本の受動態 (1点×10問)", ja: "カナダでは英語とフランス語が話されている。", sentence: "English and French [ ___ ] in Canada.", options: ["are spoken", "is spoken", "were spoken", "are speaked"], answer: "are spoken", fullEn: "English and French are spoken in Canada." },
+            { id: 4, points: 1, category: "Part 1: 基本の受動態 (1点×10問)", ja: "私たちはその祭りに招待された。", sentence: "We [ ___ ] to the festival.", options: ["were invited", "was invited", "are invited", "invited"], answer: "were invited", fullEn: "We were invited to the festival." },
+            { id: 5, points: 1, category: "Part 1: 基本の受動態 (1点×10問)", ja: "このかわいい人形はあの店で売られていた。", sentence: "This pretty doll [ ___ ] at that shop.", options: ["was sold", "is sold", "were sold", "was selled"], answer: "was sold", fullEn: "This pretty doll was sold at that shop." },
+            { id: 6, points: 1, category: "Part 1: 基本の受動態 (1点×10問)", ja: "毎年，熱帯雨林の多くの木が切り倒される。", sentence: "A lot of trees in the rainforest [ ___ ] down every year.", options: ["are cut", "is cut", "were cut", "are cutted"], answer: "are cut", fullEn: "A lot of trees in the rainforest are cut down every year." },
+            { id: 7, points: 1, category: "Part 1: 基本の受動態 (1点×10問)", ja: "あの作家は世界中で知られている。", sentence: "That writer [ ___ ] all over the world.", options: ["is known", "was known", "are known", "is knew"], answer: "is known", fullEn: "That writer is known all over the world." },
+            { id: 8, points: 1, category: "Part 1: 基本の受動態 (1点×10問)", ja: "私の財布はスーパーの前で発見された。", sentence: "My wallet [ ___ ] in front of the supermarket.", options: ["was found", "is found", "were found", "was founded"], answer: "was found", fullEn: "My wallet was found in front of the supermarket." },
+            { id: 9, points: 1, category: "Part 1: 基本の受動態 (1点×10問)", ja: "私はフランスで生まれ育った。", sentence: "I [ ___ ] and raised in France.", options: ["was born", "am born", "were born", "born"], answer: "was born", fullEn: "I was born and raised in France." },
+            { id: 10, points: 1, category: "Part 1: 基本の受動態 (1点×10問)", ja: "トムは日本のアニメに興味がある。", sentence: "Tom is interested [ ___ ] Japanese anime.", options: ["in", "at", "with", "by"], answer: "in", fullEn: "Tom is interested in Japanese anime." },
+
+            // --- PART B: 2-Point Questions (45 Questions × 2 pts = 90 pts) ---
+            // Modal Passives (4)
+            { id: 11, points: 2, category: "Part 2: 助動詞・否定文・疑問文 (2点×45問)", ja: "ここでは，夜にたくさんの星が見られる。", sentence: "A lot of stars [ ___ ] at night here.", options: ["can be seen", "can seen", "can be saw", "be can seen"], answer: "can be seen", fullEn: "A lot of stars can be seen at night here." },
+            { id: 12, points: 2, category: "Part 2: 助動詞・否定文・疑問文 (2点×45問)", ja: "その仕事は1週間で終わるだろう。", sentence: "The work [ ___ ] in a week.", options: ["will be done", "will done", "will be did", "is will done"], answer: "will be done", fullEn: "The work will be done in a week." },
+            { id: 13, points: 2, category: "Part 2: 助動詞・否定文・疑問文 (2点×45問)", ja: "新しいロボットがこの大学で発明されるかもしれない。", sentence: "A new robot [ ___ ] at this university.", options: ["may be invented", "may invented", "may be invent", "is may invented"], answer: "may be invented", fullEn: "A new robot may be invented at this university." },
+            { id: 14, points: 2, category: "Part 2: 助動詞・否定文・疑問文 (2点×45問)", ja: "これらのDVDは明日までに返却しなければならない。", sentence: "These DVDs [ ___ ] by tomorrow.", options: ["must be returned", "must returned", "must be return", "are must returned"], answer: "must be returned", fullEn: "These DVDs must be returned by tomorrow." },
+
+            // Negatives & Questions (5)
+            { id: 15, points: 2, category: "Part 2: 助動詞・否定文・疑問文 (2点×45問)", ja: "その窓には鍵がかかっていません。", sentence: "The windows [ ___ ] locked.", options: ["are not", "is not", "do not", "did not"], answer: "are not", fullEn: "The windows are not locked." },
+            { id: 16, points: 2, category: "Part 2: 助動詞・否定文・疑問文 (2点×45問)", ja: "あのコートはフランス製ではありませんでした。", sentence: "That coat [ ___ ] made in France.", options: ["was not", "were not", "did not", "is not"], answer: "was not", fullEn: "That coat was not made in France." },
+            { id: 17, points: 2, category: "Part 2: 助動詞・否定文・疑問文 (2点×45問)", ja: "彼らの自転車は先週の日曜日に洗われませんでした。", sentence: "Their bicycles [ ___ ] washed last Sunday.", options: ["were not", "was not", "are not", "did not"], answer: "were not", fullEn: "Their bicycles were not washed last Sunday." },
+            { id: 18, points: 2, category: "Part 2: 助動詞・否定文・疑問文 (2点×45問)", ja: "その本は先週あなたに送られましたか。", sentence: "[ ___ ] the books sent to you last week?", options: ["Were", "Was", "Are", "Did"], answer: "Were", fullEn: "Were the books sent to you last week?" },
+            { id: 19, points: 2, category: "Part 2: 助動詞・否定文・疑問文 (2点×45問)", ja: "あの写真は10年前に撮られましたか。", sentence: "[ ___ ] that picture taken ten years ago?", options: ["Was", "Were", "Is", "Did"], answer: "Was", fullEn: "Was that picture taken ten years ago?" },
+
+            // Wh-Questions (5)
+            { id: 20, points: 2, category: "Part 2: 助動詞・否定文・疑問文 (2点×45問)", ja: "この絵はいつ描かれたのですか。", sentence: "[ ___ ] painted?", options: ["When was this picture", "When this picture was", "When did this picture", "When were this picture"], answer: "When was this picture", fullEn: "When was this picture painted?" },
+            { id: 21, points: 2, category: "Part 2: 助動詞・否定文・疑問文 (2点×45問)", ja: "その美しい鳥はどこで捕まえられましたか。", sentence: "[ ___ ] caught?", options: ["Where was the beautiful bird", "Where the beautiful bird was", "Where did the beautiful bird", "Where were the beautiful bird"], answer: "Where was the beautiful bird", fullEn: "Where was the beautiful bird caught?" },
+            { id: 22, points: 2, category: "Part 2: 助動詞・否定文・疑問文 (2点×45問)", ja: "パーティーでは何曲歌われましたか。", sentence: "[ ___ ] at the party?", options: ["How many songs were sung", "How many songs was sung", "How many songs did sing", "How many songs sung were"], answer: "How many songs were sung", fullEn: "How many songs were sung at the party?" },
+            { id: 23, points: 2, category: "Part 2: 助動詞・否定文・疑問文 (2点×45問)", ja: "何がその店から盗まれましたか。", sentence: "[ ___ ] from that store?", options: ["What was stolen", "What did stolen", "What was stole", "What were stolen"], answer: "What was stolen", fullEn: "What was stolen from that store?" },
+            { id: 24, points: 2, category: "Part 2: 助動詞・否定文・疑問文 (2点×45問)", ja: "なぜ彼らはテレビでインタビューを受けたのですか。", sentence: "[ ___ ] on TV?", options: ["Why were they interviewed", "Why they were interviewed", "Why was they interviewed", "Why did they interviewed"], answer: "Why were they interviewed", fullEn: "Why were they interviewed on TV?" },
+
+            // By + Agent & Phrasal Verbs (8)
+            { id: 25, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "その仕事は先週マイクによって終えられた。", sentence: "The work [ ___ ] Mike last week.", options: ["was finished by", "is finished by", "was finished with", "finished by"], answer: "was finished by", fullEn: "The work was finished by Mike last week." },
+            { id: 26, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "その窓は昨日トムによって割られた。", sentence: "The window [ ___ ] Tom yesterday.", options: ["was broken by", "was broke by", "is broken by", "were broken by"], answer: "was broken by", fullEn: "The window was broken by Tom yesterday." },
+            { id: 27, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "京都は毎年多くの外国人観光客によって訪れられる。", sentence: "Kyoto [ ___ ] a lot of foreign tourists every year.", options: ["is visited by", "was visited by", "are visited by", "is visited to"], answer: "is visited by", fullEn: "Kyoto is visited by a lot of foreign tourists every year." },
+            { id: 28, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "電話は1876年にベルによって発明された。", sentence: "The telephone [ ___ ] Bell in 1876.", options: ["was invented by", "is invented by", "was invented with", "invented by"], answer: "was invented by", fullEn: "The telephone was invented by Bell in 1876." },
+            { id: 29, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "私は2人の若い女性に話しかけられた。", sentence: "I [ ___ ] two young women.", options: ["was talked to by", "was talked by", "were talked to by", "was talked at by"], answer: "was talked to by", fullEn: "I was talked to by two young women." },
+            { id: 30, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "私たちの猫は夏休みの間スミス夫人に世話をされる。", sentence: "Our cats [ ___ ] Mrs. Smith during our summer vacation.", options: ["are taken care of by", "are taken care by", "is taken care of by", "are took care of by"], answer: "are taken care of by", fullEn: "Our cats are taken care of by Mrs. Smith during our summer vacation." },
+            { id: 31, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "グリーン先生は多くの生徒から尊敬されている。", sentence: "Mr. Green [ ___ ] a lot of students.", options: ["is looked up to by", "is looked up by", "is looked to by", "is looking up to by"], answer: "is looked up to by", fullEn: "Mr. Green is looked up to by a lot of students." },
+            { id: 32, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "彼は中国人の夫婦によって育てられた。", sentence: "He [ ___ ] a Chinese couple.", options: ["was brought up by", "was brought by", "was bringed up by", "is brought up by"], answer: "was brought up by", fullEn: "He was brought up by a Chinese couple." },
+
+            // Progressive & Perfect Passives (9)
+            { id: 33, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "その橋は当時，建設されているところだった。", sentence: "The bridge [ ___ ] at that time.", options: ["was being built", "is being built", "was been built", "were being built"], answer: "was being built", fullEn: "The bridge was being built at that time." },
+            { id: 34, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "私の父の車は今，修理されているところだ。", sentence: "My father’s car [ ___ ] now.", options: ["is being repaired", "was being repaired", "is been repaired", "are being repaired"], answer: "is being repaired", fullEn: "My father’s car is being repaired now." },
+            { id: 35, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "彼の新しい小説は今，書かれているところだ。", sentence: "His new novel [ ___ ] now.", options: ["is being written", "was being written", "is been written", "is being wrote"], answer: "is being written", fullEn: "His new novel is being written now." },
+            { id: 36, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "それらの古木は切り倒されているところだった。", sentence: "The old trees [ ___ ] down.", options: ["were being cut", "was being cut", "are being cut", "were been cut"], answer: "were being cut", fullEn: "The old trees were being cut down." },
+            { id: 37, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "そのスニーカーは2週間，売り切れている。", sentence: "Those sneakers have [ ___ ] out for two weeks.", options: ["been sold", "being sold", "been sell", "sold"], answer: "been sold", fullEn: "Those sneakers have been sold out for two weeks." },
+            { id: 38, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "そのケーキはトムによってすでに食べられてしまった。", sentence: "The cake has already [ ___ ] by Tom.", options: ["been eaten", "being eaten", "been ate", "eaten"], answer: "been eaten", fullEn: "The cake has already been eaten by Tom." },
+            { id: 39, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "この問題は長い間ずっと論議されている。", sentence: "This problem [ ___ ] for a long time.", options: ["has been discussed", "have been discussed", "is been discussed", "has being discussed"], answer: "has been discussed", fullEn: "This problem has been discussed for a long time." },
+            { id: 40, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "このクラシック音楽は多くの人にずっと愛されている。", sentence: "This classical music [ ___ ] by many people.", options: ["has been loved", "have been loved", "has being loved", "was been loved"], answer: "has been loved", fullEn: "This classical music has been loved by many people." },
+            { id: 41, points: 2, category: "Part 3: 行為者・群動詞・進行形・完了形 (2点×45問)", ja: "そのスイートルームはまだ一度も使われたことがない。", sentence: "The suite [ ___ ] yet.", options: ["has never been used", "have never been used", "has never being used", "was never been used"], answer: "has never been used", fullEn: "The suite has never been used yet." },
+
+            // SVOO & SVOC Passives (8)
+            { id: 42, points: 2, category: "Part 4: SVOO・SVOC・重要熟語表現 (2点×45問)", ja: "大きな誕生日ケーキが母によって私に買われた。", sentence: "A big birthday cake was bought [ ___ ] me by my mother.", options: ["for", "to", "at", "with"], answer: "for", fullEn: "A big birthday cake was bought for me by my mother." },
+            { id: 43, points: 2, category: "Part 4: SVOO・SVOC・重要熟語表現 (2点×45問)", ja: "私はナナによって何枚かの写真を見せられた。", sentence: "I [ ___ ] some pictures by Nana.", options: ["was shown", "was showed", "am shown", "were shown"], answer: "was shown", fullEn: "I was shown some pictures by Nana." },
+            { id: 44, points: 2, category: "Part 4: SVOO・SVOC・重要熟語表現 (2点×45問)", ja: "おもしろい話がマイクによってリサに話された。", sentence: "An interesting story was told [ ___ ] Lisa by Mike.", options: ["to", "for", "with", "at"], answer: "to", fullEn: "An interesting story was told to Lisa by Mike." },
+            { id: 45, points: 2, category: "Part 4: SVOO・SVOC・重要熟語表現 (2点×45問)", ja: "このドレスはメアリーによって私のために作られた。", sentence: "This dress was made [ ___ ] me by Mary.", options: ["for", "to", "by", "of"], answer: "for", fullEn: "This dress was made for me by Mary." },
+            { id: 46, points: 2, category: "Part 4: SVOO・SVOC・重要熟語表現 (2点×45問)", ja: "私は父によってユカと名づけられた。", sentence: "I [ ___ ] Yuka by my father.", options: ["was named", "am named", "was naming", "were named"], answer: "was named", fullEn: "I was named Yuka by my father." },
+            { id: 47, points: 2, category: "Part 4: SVOO・SVOC・重要熟語表現 (2点×45問)", ja: "そのドアはマイクによって開けっ放しにされた。", sentence: "The door was left [ ___ ] by Mike.", options: ["open", "opened", "opening", "to open"], answer: "open", fullEn: "The door was left open by Mike." },
+            { id: 48, points: 2, category: "Part 4: SVOO・SVOC・重要熟語表現 (2点×45問)", ja: "サムは私たちによって議長に選ばれた。", sentence: "Sam [ ___ ] chairperson by us.", options: ["was elected", "is elected", "was elected to", "were elected"], answer: "was elected", fullEn: "Sam was elected chairperson by us." },
+            { id: 49, points: 2, category: "Part 4: SVOO・SVOC・重要熟語表現 (2点×45問)", ja: "そのジュースはジェシカによって冷たく保たれた。", sentence: "The juice [ ___ ] cool by Jessica.", options: ["was kept", "is kept", "was keeped", "were kept"], answer: "was kept", fullEn: "The juice was kept cool by Jessica." },
+
+            // Prepositions & Idiomatic Passives (6)
+            { id: 50, points: 2, category: "Part 4: SVOO・SVOC・重要熟語表現 (2点×45問)", ja: "その部屋は大勢の聴衆でいっぱいだった。", sentence: "The room was filled [ ___ ] a large audience.", options: ["with", "by", "in", "at"], answer: "with", fullEn: "The room was filled with a large audience." },
+            { id: 51, points: 2, category: "Part 4: SVOO・SVOC・重要熟語表現 (2点×45問)", ja: "彼の名前は世界中に知られている。", sentence: "His name is known [ ___ ] all the world.", options: ["to", "by", "with", "for"], answer: "to", fullEn: "His name is known to all the world." },
+            { id: 52, points: 2, category: "Part 4: SVOO・SVOC・重要熟語表現 (2点×45問)", ja: "その野原は，春には花でおおわれるだろう。", sentence: "The field will be covered [ ___ ] flowers in spring.", options: ["with", "by", "in", "of"], answer: "with", fullEn: "The field will be covered with flowers in spring." },
+            { id: 53, points: 2, category: "Part 4: SVOO・SVOC・重要熟語表現 (2点×45問)", ja: "その少年はその交通事故でけがをした。", sentence: "The boy was injured [ ___ ] the traffic accident.", options: ["in", "by", "with", "at"], answer: "in", fullEn: "The boy was injured in the traffic accident." },
+            { id: 54, points: 2, category: "Part 4: SVOO・SVOC・重要熟語表現 (2点×45問)", ja: "人々はそのニュースにショックを受けている。", sentence: "People are shocked [ ___ ] the news.", options: ["at", "with", "in", "for"], answer: "at", fullEn: "People are shocked at the news." },
+            { id: 55, points: 2, category: "Part 4: SVOO・SVOC・重要熟語表現 (2点×45問)", ja: "彼女は自分の将来について心配していますか。", sentence: "Is she worried [ ___ ] her future?", options: ["about", "with", "at", "in"], answer: "about", fullEn: "Is she worried about her future?" }
+        ];
+        // Verify total points: 10 * 1 + 45 * 2 = 100 points! Total problems = 55 (>= 40 problems).
+
+        // =========================================================================
+        // 5. NAVIGATION & UI HELPERS
+        // =========================================================================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`section-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                if (!btn.id.includes('mockexam') && !btn.id.includes('teacher')) {
+                    btn.classList.add('bg-white/10');
+                }
+            });
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('bg-white/10');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 6. RENDER UNIT PRACTICE PROBLEMS (UNITS 21, 22, 23)
+        // =========================================================================
+        const scrambleSelections = {}; // Tracks selected word indices per scramble problem
+
+        function renderUnitPractices() {
+            ['unit21', 'unit22', 'unit23'].forEach(unitKey => {
+                const container = document.getElementById(`u${unitKey.replace('unit', '')}-practice`);
+                if (!container) return;
+                container.innerHTML = '';
+
+                unitsData[unitKey].forEach((section, secIdx) => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-white rounded-2xl p-6 shadow-sm border border-slate-200';
+                    
+                    let itemsHtml = '';
+                    section.items.forEach((item, idx) => {
+                        const num = idx + 1;
+                        if (item.type === 'dropdown') {
+                            // Shuffle options deterministically or cleanly without hints
+                            const optsHtml = item.options.map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`).join('');
+                            itemsHtml += `
+                                <div id="box-${item.id}" class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 transition-all">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="flex-grow">
+                                            <div class="flex items-center gap-2 mb-1">
+                                                <span class="bg-slate-800 text-white text-xs font-bold px-2 py-0.5 rounded-md">Q${num}</span>
+                                                <p class="text-sm font-bold text-slate-800 whitespace-pre-line">${escapeHtml(item.ja)}</p>
+                                            </div>
+                                            <div class="mt-3 flex flex-wrap items-center gap-2 text-base font-semibold text-slate-900">
+                                                ${item.prefix ? `<span>${escapeHtml(item.prefix)}</span>` : ''}
+                                                <select id="sel-${item.id}" onchange="checkUnitDropdown('${item.id}', '${escapeJs(item.answer)}')" class="px-3 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-900 font-bold text-sm focus:outline-none focus:border-blue-500 cursor-pointer">
+                                                    <option value="">-- 選択してください (Select) --</option>
+                                                    ${optsHtml}
+                                                </select>
+                                                ${item.suffix ? `<span>${escapeHtml(item.suffix)}</span>` : ''}
+                                            </div>
+                                            <div id="feedback-${item.id}" class="mt-2.5 text-sm font-bold hidden"></div>
+                                        </div>
+                                        <button onclick="speakText('${escapeJs(item.fullEn)}')" class="audio-btn shrink-0 bg-blue-100 hover:bg-blue-200 text-blue-700 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5" title="英文を聞く">
+                                            <i class="fa-solid fa-volume-high"></i> <span class="hidden sm:inline">音声</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        } else if (item.type === 'scramble') {
+                            scrambleSelections[item.id] = [];
+                            const wordButtons = item.words.map((w, wIdx) => `
+                                <button type="button" id="wbtn-${item.id}-${wIdx}" onclick="toggleScrambleWord('${item.id}', ${wIdx}, '${escapeJs(w)}')" class="px-3 py-1.5 bg-white hover:bg-blue-50 text-slate-800 border border-slate-300 rounded-lg text-sm font-bold shadow-xs transition">
+                                    ${escapeHtml(w)}
+                                </button>
+                            `).join('');
+
+                            itemsHtml += `
+                                <div id="box-${item.id}" class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 transition-all">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="flex-grow">
+                                            <div class="flex items-center gap-2 mb-1">
+                                                <span class="bg-indigo-700 text-white text-xs font-bold px-2 py-0.5 rounded-md">Q${num}</span>
+                                                <p class="text-sm font-bold text-slate-800">${escapeHtml(item.ja)}</p>
+                                            </div>
+                                            
+                                            <!-- Word Bank -->
+                                            <div class="mt-2.5 flex flex-wrap gap-2">
+                                                ${wordButtons}
+                                            </div>
+
+                                            <!-- Constructed Answer Area -->
+                                            <div class="mt-3 flex flex-wrap items-center gap-2">
+                                                ${item.prefix ? `<span class="font-bold text-slate-900">${escapeHtml(item.prefix)}</span>` : ''}
+                                                <div id="built-${item.id}" class="min-h-[40px] min-w-[200px] flex-grow sm:flex-grow-0 px-3 py-1.5 bg-white border-2 border-dashed border-slate-300 rounded-xl flex flex-wrap items-center gap-1.5 text-sm font-bold text-blue-700">
+                                                    <span class="text-slate-400 font-normal text-xs">上の語句をタップして並べ替え...</span>
+                                                </div>
+                                                ${item.suffix ? `<span class="font-bold text-slate-900">${escapeHtml(item.suffix)}</span>` : ''}
+                                            </div>
+
+                                            <div class="mt-3 flex flex-wrap gap-2">
+                                                <button type="button" onclick="checkUnitScramble('${item.id}', '${escapeJs(item.answer)}', '${escapeJs(item.fullEn)}')" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition">
+                                                    <i class="fa-solid fa-check mr-1"></i> 答え合わせ (Check)
+                                                </button>
+                                                <button type="button" onclick="resetScramble('${item.id}')" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-lg transition">
+                                                    <i class="fa-solid fa-rotate-left mr-1"></i> リセット
+                                                </button>
+                                            </div>
+                                            <div id="feedback-${item.id}" class="mt-2.5 text-sm font-bold hidden"></div>
+                                        </div>
+                                        <button onclick="speakText('${escapeJs(item.fullEn)}')" class="audio-btn shrink-0 bg-blue-100 hover:bg-blue-200 text-blue-700 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5" title="英文を聞く">
+                                            <i class="fa-solid fa-volume-high"></i> <span class="hidden sm:inline">音声</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    });
+
+                    card.innerHTML = `
+                        <div class="border-b border-slate-100 pb-3 mb-4">
+                            <h3 class="text-lg font-extrabold text-slate-900">${escapeHtml(section.sectionTitle)}</h3>
+                            <p class="text-xs text-slate-600 mt-1">${escapeHtml(section.instructionJa)}</p>
+                            <p class="text-[11px] text-slate-400">${escapeHtml(section.instructionEn)}</p>
+                        </div>
+                        <div class="space-y-4">
+                            ${itemsHtml}
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            });
+        }
+
+        function checkUnitDropdown(id, correctAnswer) {
+            const sel = document.getElementById(`sel-${id}`);
+            const box = document.getElementById(`box-${id}`);
+            const fb = document.getElementById(`feedback-${id}`);
+            const val = sel.value;
+
+            if (!val) {
+                fb.classList.add('hidden');
+                box.className = 'p-4 rounded-xl border border-slate-200 bg-slate-50/60 transition-all';
+                return;
+            }
+
+            fb.classList.remove('hidden');
+            if (val === correctAnswer) {
+                box.className = 'p-4 rounded-xl border-2 border-emerald-400 bg-emerald-50/50 transition-all';
+                sel.className = 'px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-sm focus:outline-none cursor-pointer';
+                fb.className = 'mt-2.5 text-sm font-bold text-emerald-700 flex items-center gap-1.5';
+                fb.innerHTML = `<i class="fa-solid fa-circle-check"></i> 正解！ (Correct!)`;
+            } else {
+                box.className = 'p-4 rounded-xl border-2 border-rose-400 bg-rose-50/50 transition-all';
+                sel.className = 'px-3 py-2 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-bold text-sm focus:outline-none cursor-pointer';
+                fb.className = 'mt-2.5 text-sm font-bold text-rose-700 flex items-center gap-1.5';
+                fb.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> 不正解です。もう一度選んでみましょう！ (Incorrect - Try again!)`;
+            }
+        }
+
+        function toggleScrambleWord(itemId, wordIdx, wordText) {
+            const list = scrambleSelections[itemId];
+            const existingPos = list.findIndex(x => x.idx === wordIdx);
+            const btn = document.getElementById(`wbtn-${itemId}-${wordIdx}`);
+
+            if (existingPos > -1) {
+                list.splice(existingPos, 1);
+                btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'opacity-50');
+                btn.classList.add('bg-white', 'text-slate-800', 'border-slate-300');
+            } else {
+                list.push({ idx: wordIdx, text: wordText });
+                btn.classList.remove('bg-white', 'text-slate-800', 'border-slate-300');
+                btn.classList.add('bg-blue-600', 'text-white', 'border-blue-600', 'opacity-50');
+            }
+            updateBuiltDisplay(itemId);
+        }
+
+        function updateBuiltDisplay(itemId) {
+            const builtDiv = document.getElementById(`built-${itemId}`);
+            const list = scrambleSelections[itemId];
+            if (list.length === 0) {
+                builtDiv.innerHTML = `<span class="text-slate-400 font-normal text-xs">上の語句をタップして並べ替え...</span>`;
+                return;
+            }
+            builtDiv.innerHTML = list.map((item, idx) => {
+                let displayWord = item.text;
+                // Capitalize first word automatically if sentence starts here
+                if (idx === 0 && !['a', 'an', 'the'].includes(displayWord.toLowerCase())) {
+                    displayWord = displayWord.charAt(0).toUpperCase() + displayWord.slice(1);
+                } else if (idx === 0) {
+                    displayWord = displayWord.charAt(0).toUpperCase() + displayWord.slice(1);
+                }
+                return `<span class="bg-blue-100 text-blue-900 px-2 py-0.5 rounded-md">${escapeHtml(displayWord)}</span>`;
+            }).join(' ');
+        }
+
+        function resetScramble(itemId) {
+            scrambleSelections[itemId] = [];
+            document.querySelectorAll(`[id^="wbtn-${itemId}-"]`).forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600', 'opacity-50');
+                btn.classList.add('bg-white', 'text-slate-800', 'border-slate-300');
+            });
+            updateBuiltDisplay(itemId);
+            document.getElementById(`feedback-${itemId}`).classList.add('hidden');
+            document.getElementById(`box-${itemId}`).className = 'p-4 rounded-xl border border-slate-200 bg-slate-50/60 transition-all';
+        }
+
+        function checkUnitScramble(itemId, correctAnswer, fullEn) {
+            const list = scrambleSelections[itemId];
+            const box = document.getElementById(`box-${itemId}`);
+            const fb = document.getElementById(`feedback-${itemId}`);
+            if (list.length === 0) {
+                showToast('語句を選択してから答え合わせをしてください。', 'warning');
+                return;
+            }
+            const userStr = list.map(x => x.text).join(' ').trim();
+            fb.classList.remove('hidden');
+
+            if (userStr.toLowerCase() === correctAnswer.toLowerCase()) {
+                box.className = 'p-4 rounded-xl border-2 border-emerald-400 bg-emerald-50/50 transition-all';
+                fb.className = 'mt-2.5 text-sm font-bold text-emerald-700 flex items-center gap-1.5';
+                fb.innerHTML = `<i class="fa-solid fa-circle-check"></i> 正解！ (Correct: ${escapeHtml(fullEn)})`;
+            } else {
+                box.className = 'p-4 rounded-xl border-2 border-rose-400 bg-rose-50/50 transition-all';
+                fb.className = 'mt-2.5 text-sm font-bold text-rose-700 flex items-center gap-1.5';
+                fb.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> 不正解です。語順を確認してもう一度挑戦しましょう！`;
+            }
+        }
+
+        // =========================================================================
+        // 7. MOCK EXAM LOGIC (LOCAL STORAGE, MAX 2 ATTEMPTS, SELF-GRADING, PDF)
+        // =========================================================================
+        const STORAGE_KEY = 'passive_voice_mock_exam_v1';
+        let examState = {
+            started: false,
+            graded: false,
+            studentClass: '',
+            studentNumber: '',
+            studentName: '',
+            // answers: { [qId]: { selected: string, attempts: number, isCorrect: boolean, locked: boolean } }
+            answers: {}
+        };
+
+        function loadExamState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    examState = JSON.parse(saved);
+                    if (examState.studentClass) document.getElementById('student-class').value = examState.studentClass;
+                    if (examState.studentNumber) document.getElementById('student-number').value = examState.studentNumber;
+                    if (examState.studentName) document.getElementById('student-name').value = examState.studentName;
+                    if (examState.started) {
+                        activateExamUI();
+                        if (examState.graded) {
+                            gradeMockExam(true);
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to load exam state:', e);
+            }
+        }
+
+        function saveExamState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(examState));
+            } catch (e) {
+                console.error('Failed to save exam state:', e);
+            }
+        }
+
+        function startMockExam() {
+            const sClass = document.getElementById('student-class').value.trim();
+            const sNum = document.getElementById('student-number').value.trim();
+            const sName = document.getElementById('student-name').value.trim();
+            const errMsg = document.getElementById('reg-error-msg');
+
+            if (!sClass || !sNum || !sName) {
+                errMsg.classList.remove('hidden');
+                showToast('クラス・出席番号・氏名をすべて入力してください。', 'error');
+                return;
+            }
+
+            errMsg.classList.add('hidden');
+            examState.started = true;
+            examState.studentClass = sClass;
+            examState.studentNumber = sNum;
+            examState.studentName = sName;
+            saveExamState();
+
+            activateExamUI();
+            showToast('模擬試験を開始しました！各問題最大2回まで解答できます。', 'success');
+        }
+
+        function activateExamUI() {
+            document.getElementById('student-registration-box').classList.add('hidden');
+            document.getElementById('exam-active-banner').classList.remove('hidden');
+            document.getElementById('mock-exam-questions-wrapper').classList.remove('hidden');
+
+            document.getElementById('display-class').textContent = examState.studentClass;
+            document.getElementById('display-number').textContent = examState.studentNumber;
+            document.getElementById('display-name').textContent = examState.studentName;
+
+            renderMockExamQuestions();
+        }
+
+        function renderMockExamQuestions() {
+            const container = document.getElementById('mock-exam-list');
+            container.innerHTML = '';
+
+            let currentCat = '';
+            mockExamQuestions.forEach((q) => {
+                if (q.category !== currentCat) {
+                    currentCat = q.category;
+                    const catHeader = document.createElement('div');
+                    catHeader.className = 'bg-slate-800 text-white px-5 py-3 rounded-xl font-extrabold text-sm sm:text-base mt-6 first:mt-0 shadow-xs';
+                    catHeader.textContent = currentCat;
+                    container.appendChild(catHeader);
+                }
+
+                const qRecord = examState.answers[q.id] || { selected: '', attempts: 0, isCorrect: false, locked: false };
+                const parts = q.sentence.split('[ ___ ]');
+
+                const qCard = document.createElement('div');
+                qCard.id = `exam-q-card-${q.id}`;
+                qCard.className = 'bg-white rounded-2xl p-5 shadow-sm border border-slate-200 print-break-inside-avoid transition-all';
+
+                const optionsHtml = q.options.map(opt => {
+                    const isSel = qRecord.selected === opt ? 'selected' : '';
+                    return `<option value="${escapeHtml(opt)}" ${isSel}>${escapeHtml(opt)}</option>`;
+                }).join('');
+
+                const isDisabled = qRecord.locked || examState.graded ? 'disabled' : '';
+
+                qCard.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex-grow">
+                            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                <span class="bg-blue-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-lg">問 ${q.id}</span>
+                                <span class="bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold px-2 py-0.5 rounded-md">配点: ${q.points}点</span>
+                                <span id="attempt-badge-${q.id}" class="text-xs font-bold px-2 py-0.5 rounded-md ${qRecord.attempts >= 2 ? 'bg-rose-100 text-rose-700' : 'bg-amber-50 text-amber-700'}">
+                                    解答回数: ${qRecord.attempts} / 2回
+                                </span>
+                            </div>
+                            <p class="text-sm font-bold text-slate-800 mb-2.5">${escapeHtml(q.ja)}</p>
+                            
+                            <div class="flex flex-wrap items-center gap-2 text-base font-semibold text-slate-900">
+                                <span>${escapeHtml(parts[0] || '')}</span>
+                                <select id="exam-sel-${q.id}" onchange="handleMockExamAnswer(${q.id})" ${isDisabled} class="px-3 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-900 font-bold text-sm focus:outline-none focus:border-blue-500 disabled:opacity-80 disabled:cursor-not-allowed">
+                                    <option value="">-- 選択 (Select) --</option>
+                                    ${optionsHtml}
+                                </select>
+                                <span>${escapeHtml(parts[1] || '')}</span>
+                            </div>
+
+                            <!-- Immediate Attempt Feedback -->
+                            <div id="exam-fb-${q.id}" class="mt-2.5 text-sm font-bold ${qRecord.attempts > 0 ? '' : 'hidden'}"></div>
+                        </div>
+
+                        <button type="button" onclick="speakText('${escapeJs(q.fullEn)}')" class="audio-btn shrink-0 bg-blue-50 hover:bg-blue-100 text-blue-600 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 no-print" title="英文を聞く">
+                            <i class="fa-solid fa-volume-high"></i> <span class="hidden sm:inline">音声</span>
+                        </button>
+                    </div>
+                `;
+
+                container.appendChild(qCard);
+                if (qRecord.attempts > 0) {
+                    updateExamQuestionVisuals(q.id, false);
+                }
+            });
+        }
+
+        function handleMockExamAnswer(qId) {
+            if (examState.graded) return;
+
+            const q = mockExamQuestions.find(item => item.id === qId);
+            const sel = document.getElementById(`exam-sel-${qId}`);
+            const chosen = sel.value;
+            if (!chosen) return;
+
+            let record = examState.answers[qId] || { selected: '', attempts: 0, isCorrect: false, locked: false };
+            if (record.locked) return;
+
+            record.attempts += 1;
+            record.selected = chosen;
+            record.isCorrect = (chosen === q.answer);
+
+            if (record.isCorrect || record.attempts >= 2) {
+                record.locked = true;
+                sel.disabled = true;
+            }
+
+            examState.answers[qId] = record;
+            saveExamState();
+            updateExamQuestionVisuals(qId, true);
+        }
+
+        function updateExamQuestionVisuals(qId, triggerToast) {
+            const q = mockExamQuestions.find(item => item.id === qId);
+            const record = examState.answers[qId];
+            if (!record) return;
+
+            const card = document.getElementById(`exam-q-card-${qId}`);
+            const sel = document.getElementById(`exam-sel-${qId}`);
+            const fb = document.getElementById(`exam-fb-${qId}`);
+            const badge = document.getElementById(`attempt-badge-${qId}`);
+
+            badge.textContent = `解答回数: ${record.attempts} / 2回`;
+            fb.classList.remove('hidden');
+
+            if (record.isCorrect) {
+                card.className = 'bg-emerald-50/40 rounded-2xl p-5 shadow-sm border-2 border-emerald-400 print-break-inside-avoid transition-all';
+                sel.className = 'px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-sm';
+                fb.className = 'mt-2.5 text-sm font-bold text-emerald-700 flex items-center gap-1.5';
+                fb.innerHTML = `<i class="fa-solid fa-circle-check"></i> 正解！ (+${q.points}点)`;
+                if (triggerToast) showToast(`問${qId}: 正解です！`, 'success');
+            } else {
+                if (record.attempts === 1) {
+                    card.className = 'bg-amber-50/50 rounded-2xl p-5 shadow-sm border-2 border-amber-400 print-break-inside-avoid transition-all';
+                    sel.className = 'px-3 py-2 rounded-xl border-2 border-amber-500 bg-amber-50 text-amber-900 font-bold text-sm';
+                    fb.className = 'mt-2.5 text-sm font-bold text-amber-800 flex items-center gap-1.5';
+                    fb.innerHTML = `<i class="fa-solid fa-rotate-right"></i> 不正解です！あと1回挑戦できます。すぐに選び直してください！(Incorrect - Please try the problem again!)`;
+                    if (triggerToast) showToast(`問${qId}は不正解です！もう一度挑戦してください（残り1回）。`, 'warning');
+                } else {
+                    card.className = 'bg-rose-50/40 rounded-2xl p-5 shadow-sm border-2 border-rose-400 print-break-inside-avoid transition-all';
+                    sel.className = 'px-3 py-2 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 font-bold text-sm';
+                    fb.className = 'mt-2.5 text-sm font-bold text-rose-700 flex items-center gap-1.5';
+                    const answerReveal = examState.graded ? ` ／ 正解: <span class="underline">${escapeHtml(q.answer)}</span>` : '';
+                    fb.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> 不正解（解答回数上限2回に達しました）${answerReveal}`;
+                    if (triggerToast) showToast(`問${qId}: 2回目の解答も不正解でした。`, 'error');
+                }
+            }
+        }
+
+        function gradeMockExam(isSilentReload = false) {
+            let totalScore = 0;
+            mockExamQuestions.forEach(q => {
+                const record = examState.answers[q.id] || { selected: '', attempts: 0, isCorrect: false, locked: true };
+                record.locked = true;
+                examState.answers[q.id] = record;
+
+                if (record.isCorrect) {
+                    totalScore += q.points;
+                }
+
+                const sel = document.getElementById(`exam-sel-${q.id}`);
+                if (sel) sel.disabled = true;
+
+                // Reveal correct answers for missed or unanswered questions upon grading
+                const fb = document.getElementById(`exam-fb-${q.id}`);
+                const card = document.getElementById(`exam-q-card-${q.id}`);
+                if (fb && !record.isCorrect) {
+                    fb.classList.remove('hidden');
+                    card.className = 'bg-rose-50/40 rounded-2xl p-5 shadow-sm border-2 border-rose-400 print-break-inside-avoid transition-all';
+                    fb.className = 'mt-2.5 text-sm font-bold text-rose-700 flex items-center gap-1.5';
+                    fb.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> 不正解 (0点) ／ 正解: <span class="underline font-extrabold">${escapeHtml(q.answer)}</span>`;
+                }
+            });
+
+            examState.graded = true;
+            saveExamState();
+
+            // Display Score Banner
+            const scoreBanner = document.getElementById('exam-score-banner');
+            const scoreVal = document.getElementById('final-score-value');
+            const feedbackText = document.getElementById('score-feedback-text');
+            const bottomPdfBtn = document.getElementById('bottom-pdf-btn');
+
+            scoreBanner.classList.remove('hidden');
+            bottomPdfBtn.classList.remove('hidden');
+            scoreVal.textContent = totalScore;
+
+            if (totalScore >= 90) {
+                feedbackText.textContent = "素晴らしい成績です！受動態のすべての単元を完璧にマスターしています。(Excellent Mastery!)";
+            } else if (totalScore >= 75) {
+                feedbackText.textContent = "よくできました！間違えた箇所を復習してさらに高得点を目指しましょう。(Great Job!)";
+            } else {
+                feedbackText.textContent = "Unit 21〜23の文法解説と練習問題を見直して、基礎を固めましょう。(Keep Practicing!)";
+            }
+
+            if (!isSilentReload) {
+                scoreBanner.scrollIntoView({ behavior: 'smooth' });
+                showToast(`自己採点が完了しました！あなたの得点は ${totalScore} / 100 点です。`, 'success');
+            }
+        }
+
+        function printExamPDF() {
+            if (!examState.graded) {
+                showToast('先に「自己採点」ボタンを押してからPDF保存・印刷を行ってください。', 'warning');
+                return;
+            }
+            window.print();
+        }
+
+        function resetExamProgress() {
+            // Double-click confirmation pattern without using confirm()
+            const btn = event.currentTarget;
+            if (btn.dataset.confirming !== 'true') {
+                btn.dataset.confirming = 'true';
+                btn.innerHTML = `<i class="fa-solid fa-exclamation-triangle mr-1"></i> 本当にリセットしますか？（もう一度クリック）`;
+                btn.classList.replace('bg-rose-50', 'bg-rose-600');
+                btn.classList.replace('text-rose-700', 'text-white');
+                setTimeout(() => {
+                    btn.dataset.confirming = 'false';
+                    btn.innerHTML = `<i class="fa-solid fa-rotate-left mr-1"></i> 試験データをリセット`;
+                    btn.classList.replace('bg-rose-600', 'bg-rose-50');
+                    btn.classList.replace('text-white', 'text-rose-700');
+                }, 4000);
+                return;
+            }
+
+            localStorage.removeItem(STORAGE_KEY);
+            examState = {
+                started: false,
+                graded: false,
+                studentClass: '',
+                studentNumber: '',
+                studentName: '',
+                answers: {}
+            };
+            document.getElementById('student-class').value = '';
+            document.getElementById('student-number').value = '';
+            document.getElementById('student-name').value = '';
+            document.getElementById('student-registration-box').classList.remove('hidden');
+            document.getElementById('exam-active-banner').classList.add('hidden');
+            document.getElementById('mock-exam-questions-wrapper').classList.add('hidden');
+            document.getElementById('exam-score-banner').classList.add('hidden');
+            document.getElementById('bottom-pdf-btn').classList.add('hidden');
+            showToast('模擬試験データをリセットしました。', 'info');
+        }
+
+        // =========================================================================
+        // 8. TEACHER PORTAL (PASSWORD: 2026) - EXAM, ANSWERS, 解答用紙
+        // =========================================================================
+        function verifyTeacherPassword() {
+            const pwInput = document.getElementById('teacher-password');
+            const errMsg = document.getElementById('teacher-login-error');
+            if (pwInput.value === '2026') {
+                errMsg.classList.add('hidden');
+                pwInput.value = '';
+                document.getElementById('teacher-login-box').classList.add('hidden');
+                document.getElementById('teacher-dashboard').classList.remove('hidden');
+                showToast('Teacher Portalのロックを解除しました。', 'success');
+            } else {
+                errMsg.classList.remove('hidden');
+                showToast('パスワードが違います。', 'error');
+            }
+        }
+
+        function lockTeacherPortal() {
+            document.getElementById('teacher-dashboard').classList.add('hidden');
+            document.getElementById('teacher-preview-container').classList.add('hidden');
+            document.getElementById('teacher-login-box').classList.remove('hidden');
+            showToast('Teacher Portalをロックしました。', 'info');
+        }
+
+        function buildTeacherDocumentHTML(docType) {
+            if (docType === 'exam') {
+                let html = `
+                    <div style="font-family: 'Noto Sans JP', sans-serif; color: #000;">
+                        <div style="border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end;">
+                            <div>
+                                <h1 style="font-size: 20px; font-weight: bold; margin: 0;">英語科 受動態（Unit 21〜23）確認テスト 問題用紙</h1>
+                                <p style="font-size: 12px; margin: 4px 0 0 0;">全55問 ／ 100点満点（問1〜10：各1点，問11〜55：各2点）</p>
+                            </div>
+                            <div style="font-size: 13px; border: 1px solid #000; padding: 6px 12px;">
+                                クラス：______　番号：____　氏名：______________________
+                            </div>
+                        </div>
+                        <p style="font-size: 13px; font-weight: bold; margin-bottom: 12px;">次の日本文に合う英文になるように，[　　] に入る最も適切なものを①〜④から1つ選び，記号で答えなさい。</p>
+                `;
+                let curCat = '';
+                mockExamQuestions.forEach(q => {
+                    if (q.category !== curCat) {
+                        curCat = q.category;
+                        html += `<h3 style="font-size: 14px; font-weight: bold; background: #f1f5f9; padding: 5px 10px; border-left: 4px solid #000; margin: 16px 0 10px 0;">${escapeHtml(curCat)}</h3>`;
+                    }
+                    const labels = ['①', '②', '③', '④'];
+                    const optsLine = q.options.map((o, i) => `${labels[i]} ${escapeHtml(o)}`).join('　　');
+                    html += `
+                        <div style="margin-bottom: 12px; page-break-inside: avoid; font-size: 13px;">
+                            <div><strong>(${q.id})</strong> ${escapeHtml(q.ja)} <span style="font-size: 11px; color: #475569;">[${q.points}点]</span></div>
+                            <div style="margin-left: 20px; margin-top: 2px;">${escapeHtml(q.sentence)}</div>
+                            <div style="margin-left: 20px; margin-top: 3px; font-size: 12px;">${optsLine}</div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+                return html;
+            } 
+            else if (docType === 'answers') {
+                let rows = '';
+                const labels = ['①', '②', '③', '④'];
+                mockExamQuestions.forEach(q => {
+                    const ansIdx = q.options.indexOf(q.answer);
+                    rows += `
+                        <tr>
+                            <td style="border: 1px solid #333; padding: 5px; text-align: center; font-weight: bold;">${q.id}</td>
+                            <td style="border: 1px solid #333; padding: 5px; text-align: center;">${q.points}点</td>
+                            <td style="border: 1px solid #333; padding: 5px; text-align: center; font-weight: bold;">${labels[ansIdx]}</td>
+                            <td style="border: 1px solid #333; padding: 5px; font-weight: bold; color: #0f172a;">${escapeHtml(q.answer)}</td>
+                            <td style="border: 1px solid #333; padding: 5px; font-size: 12px;">${escapeHtml(q.fullEn)}<br><span style="color: #475569;">${escapeHtml(q.ja)}</span></td>
+                        </tr>
+                    `;
+                });
+                return `
+                    <div style="font-family: 'Noto Sans JP', sans-serif; color: #000;">
+                        <h1 style="font-size: 20px; font-weight: bold; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 16px;">英語科 受動態（Unit 21〜23）確認テスト 模範解答・配点表</h1>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                            <thead>
+                                <tr style="background: #e2e8f0;">
+                                    <th style="border: 1px solid #333; padding: 6px; width: 50px;">番号</th>
+                                    <th style="border: 1px solid #333; padding: 6px; width: 55px;">配点</th>
+                                    <th style="border: 1px solid #333; padding: 6px; width: 55px;">記号</th>
+                                    <th style="border: 1px solid #333; padding: 6px; width: 220px;">正解語句</th>
+                                    <th style="border: 1px solid #333; padding: 6px;">完全文・日本文</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                `;
+            } 
+            else if (docType === 'sheet') {
+                // 解答用紙 (Printable Answer Sheet Grid)
+                let gridCells = '';
+                for (let i = 1; i <= 55; i++) {
+                    const q = mockExamQuestions[i - 1];
+                    gridCells += `
+                        <div style="border: 1px solid #000; display: flex; flex-direction: column; height: 54px;">
+                            <div style="background: #f1f5f9; border-bottom: 1px solid #000; font-size: 11px; font-weight: bold; padding: 2px 6px; display: flex; justify-content: space-between;">
+                                <span>問 ${i}</span>
+                                <span style="font-weight: normal; color: #475569;">(${q.points}点)</span>
+                            </div>
+                            <div style="flex-grow: 1;"></div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div style="font-family: 'Noto Sans JP', sans-serif; color: #000;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 16px;">
+                            <h1 style="font-size: 22px; font-weight: bold; margin: 0;">受動態（Unit 21〜23）確認テスト 解答用紙</h1>
+                            <div style="border: 2px solid #000; padding: 6px 16px; font-size: 16px; font-weight: bold;">
+                                得点：　　　　　 / 100 点
+                            </div>
+                        </div>
+                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 14px;">
+                            <tr>
+                                <td style="border: 1px solid #000; padding: 8px; width: 25%;"><strong>クラス：</strong></td>
+                                <td style="border: 1px solid #000; padding: 8px; width: 25%;"><strong>出席番号：</strong></td>
+                                <td style="border: 1px solid #000; padding: 8px; width: 50%;"><strong>氏名：</strong></td>
+                            </tr>
+                        </table>
+                        <p style="font-size: 12px; margin-bottom: 10px;">※ 該当する解答欄に記号（①〜④）または語句を丁寧に記入しなさい。</p>
+                        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;">
+                            ${gridCells}
+                        </div>
+                    </div>
+                `;
+            }
+            return '';
+        }
+
+        function renderTeacherDocument(docType, autoScroll = false) {
+            const titles = {
+                exam: '1. 模擬試験 問題用紙 プレビュー',
+                answers: '2. 模範解答・配点表 プレビュー',
+                sheet: '3. 解答用紙 (Answer Sheet) プレビュー'
+            };
+            const container = document.getElementById('teacher-preview-container');
+            const titleEl = document.getElementById('teacher-preview-title');
+            const contentEl = document.getElementById('teacher-preview-content');
+
+            titleEl.textContent = titles[docType];
+            contentEl.innerHTML = buildTeacherDocumentHTML(docType);
+            container.classList.remove('hidden');
+
+            if (autoScroll) {
+                container.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function downloadTeacherDocFile(docType) {
+            const filenames = {
+                exam: '受動態_確認テスト_問題用紙.doc',
+                answers: '受動態_確認テスト_模範解答.doc',
+                sheet: '受動態_確認テスト_解答用紙.doc'
+            };
+            const bodyContent = buildTeacherDocumentHTML(docType);
+            const fullHtml = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head><meta charset='utf-8'><title>${filenames[docType]}</title></head>
+                <body>${bodyContent}</body>
+                </html>
+            `;
+            const blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filenames[docType];
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast(`「${filenames[docType]}」をダウンロードしました。`, 'success');
+        }
+
+        // =========================================================================
+        // 9. SECURITY / ESCAPE HELPERS & INITIALIZATION
+        // =========================================================================
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeJs(str) {
+            if (!str) return '';
+            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '\\"');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderUnitPractices();
+            loadExamState();
+        });
+    </script>
+</body>
+</html>
